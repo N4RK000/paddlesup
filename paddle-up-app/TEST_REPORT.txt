@@ -3,49 +3,37 @@ PADDLE UP — RELEASE VALIDATION REPORT
 Validation date: 22 December 2026
 Build type: Static website + installable PWA for Cloudflare Pages
 
-CURRENT BUILD CHECKS
---------------------
-PASS — Inline application JavaScript parses with Node.js.
-PASS — Service worker JavaScript parses with Node.js.
-PASS — PWA manifest parses as JSON and retains standalone display mode.
-PASS — Both HTML pages (index.html and privacy.html) pass an HTML parser check.
-PASS — Manifest icon files exist and are non-empty PNGs.
-PASS — Service worker shell includes privacy.html and uses a new cache version.
-PASS — Privacy link is present in the app footer.
-PASS — Runtime mock test: the browser install action is present in browser mode.
-PASS — Runtime mock test: header and settings install actions are hidden in
-       standalone / installed display mode.
-PASS — Runtime mock test: both Home ad placements and both Teams placements
-       render; Settings and Season placements render.
-PASS — Runtime mock test: ad placements are suppressed during live auction and
-       live match play.
-PASS — Ad placements use ordinary document flow; they are not modal or overlay
-       components.
+LATEST CHANGES
+--------------
+- Added the supplied Google AdSense Auto ads loader (ca-pub-2050115321798337)
+  to the head of index.html and privacy.html.
+- Removed the seven manual ad placeholders, their reserved spacing, the old
+  manual ad-unit configuration and the associated ad rendering code.
+- Updated privacy and setup documentation for Auto ads.
+- Updated the service-worker cache version so deployed clients can refresh
+  the changed app shell.
 
-AD CONFIGURATION
-----------------
-Seven unique responsive AdSense slot keys are defined:
-home, homeExtra, teams, teamsExtra, season, matches, settings.
-Publisher ID and slot IDs remain blank intentionally. No ad requests are sent
-until a real approved publisher account and real ad-unit IDs are configured.
+VALIDATION
+----------
+The following checks are performed on this release: HTML parsing, inline
+JavaScript syntax, service-worker JavaScript syntax, manifest JSON parsing,
+required icon-file presence, AdSense script presence on both HTML pages, and
+absence of old manual ad placeholders / ad-slot rendering code.
 
-KNOWN LIMITATIONS — NOT CLAIMED AS TESTED
------------------------------------------
+KNOWN LIMITATIONS
+-----------------
 - No real Android phone installation test was performed in this environment.
 - No real two-device / cross-network PeerJS multiplayer test was performed.
 - No Google Play AAB/APK is included. This is a PWA website deployment bundle.
-- No AdSense account approval, domain ownership verification or live ad serving
-  can be tested without the responsible publisher's approved account.
-- The exact external “suspicious app” warning cannot be diagnosed without its
-  wording or screenshot. This build does not bypass Play Protect or browser
-  security checks.
-- The existing game engine has its previously documented simulation limits;
-  this update changes the install UI, ad layout, privacy page and deployment
-  cache handling, not the cricket simulation rules.
+- AdSense approval and live ad serving cannot be tested here. The publisher
+  must be eligible, own/manage the publisher account, pass site review and
+  enable Auto ads.
+- AdSense Auto ads can include overlay and intent-driven formats; disable those
+  in the AdSense site settings to avoid those formats.
+- The existing game engine's documented simulation limits are unchanged.
 
-DEPLOYMENT NOTE
----------------
-Deploy the contents of this folder to the existing Cloudflare Pages project.
-Keep the root-level index.html, manifest.webmanifest, sw.js, _headers,
-privacy.html and icons/ directory together. After deployment, reopen the site
-and the installed app so the updated service worker can activate.
+DEPLOYMENT
+----------
+Commit and push the updated project files to GitHub. Cloudflare Pages should
+automatically deploy the new commit. Keep index.html, manifest.webmanifest,
+sw.js, _headers, privacy.html and icons/ together at the deployed root.

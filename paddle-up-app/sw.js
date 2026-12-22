@@ -1,5 +1,5 @@
 /* Paddle Up offline app shell. Live multiplayer still needs an internet connection. */
-const CACHE_NAME = 'paddle-up-shell-v3';
+const CACHE_NAME = 'paddle-up-shell-v4-ads-auto';
 const SHELL_FILES = [
   './',
   './index.html',
