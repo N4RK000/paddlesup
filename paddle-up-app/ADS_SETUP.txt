@@ -1,0 +1,66 @@
+PADDLE UP — AD AREAS
+===================
+
+Status: seven reserved placements are implemented; ads are OFF by default.
+All placements are ordinary page content (not pop-ups, overlays, sticky ads,
+or interstitials). They are hidden during live bidding and live match play.
+
+Placements / ad-unit keys
+-------------------------
+- Home (home)
+- Home — second placement (homeExtra)
+- Teams — first placement (teamsExtra)
+- Teams — second placement (teams)
+- Season (season)
+- Match Centre lobby / completed result (matches)
+- Settings (settings)
+
+Google AdSense setup (after approval)
+-------------------------------------
+The app is prepared for responsive AdSense units. In index.html, find
+ADS_CONFIG and replace the empty values only with real details supplied by the
+approved publisher account:
+
+  publisherId: 'ca-pub-YOUR_REAL_PUBLISHER_ID'
+  slots: {
+    home: 'YOUR_HOME_SLOT_ID',
+    homeExtra: 'YOUR_HOME_SECOND_SLOT_ID',
+    teams: 'YOUR_TEAMS_SLOT_ID',
+    teamsExtra: 'YOUR_TEAMS_SECOND_SLOT_ID',
+    season: 'YOUR_SEASON_SLOT_ID',
+    matches: 'YOUR_MATCHES_SLOT_ID',
+    settings: 'YOUR_SETTINGS_SLOT_ID'
+  }
+
+Create a separate responsive ad unit for each placement in the publisher
+account. Do not reuse fake, guessed or another publisher's IDs. A slot without
+a valid ID remains a harmless placeholder. The app preserves an already-loaded
+ad element during ordinary in-page re-renders to avoid repeatedly requesting
+an ad just because game UI changed.
+
+DOMAIN REQUIREMENTS
+-------------------
+Cloudflare Pages hosting and the pages.dev / workers.dev addresses can remain
+free for deploying and testing the app. For standard AdSense website signup,
+use a domain you own (for example, yourbrand.in) rather than a platform-managed
+subdomain such as yourproject.pages.dev or yourworker.workers.dev. The hyphen
+character itself is valid in a domain label; it is not the reason a platform
+subdomain is treated differently. A custom domain usually has an annual
+registration cost, depending on the name and registrar.
+
+AGE / ACCOUNT OWNERSHIP
+-----------------------
+Google's AdSense rules require the account holder to be 18 or older. If the
+site owner is under 18, a parent or guardian may apply using their own Google
+Account, with payments made to that adult. The adult must own and manage the
+publisher account and accept its terms. Do not enter a false birth date or use
+someone else's account without their involvement.
+
+APPROVAL / POLICY
+-----------------
+Reserved slots do not activate ads or guarantee approval. Google reviews site
+ownership, original content, navigation and policy compliance. The privacy page
+is included as a starting disclosure and should be reviewed by the responsible
+adult before monetisation. Do not ask visitors to click ads or place ads where
+they could be confused with game controls. No ads are placed over live bidding
+or live match deliveries.

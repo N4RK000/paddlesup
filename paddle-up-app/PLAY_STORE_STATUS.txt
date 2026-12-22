@@ -1,0 +1,22 @@
+PADDLE UP — GOOGLE PLAY STATUS
+==============================
+
+This release is a deployable website and installable PWA. It is not a signed
+Android APK or Android App Bundle (AAB), and it has not been submitted to Google
+Play.
+
+A Play Store release needs a separate Android wrapper (typically a Trusted Web
+Activity for a web-first app), a stable package/application ID, an app signing
+key, Digital Asset Links hosted at the site's /.well-known/assetlinks.json path,
+a signed AAB, Play Store listing assets and policy declarations. These values
+must match the actual final app identity and signing certificate; they cannot
+be safely guessed or filled with placeholders and called ready.
+
+Google requires Play Console account holders to be 18 or older and charges a
+US$25 one-time developer registration fee. Since the current app developer is
+under 18, a parent or legal guardian would need to own and manage the publisher
+account using their own legal details and accept the relevant terms. Do not
+enter a false date of birth or attempt to bypass account checks.
+
+The current ZIP can be deployed to Cloudflare Pages and installed as a PWA
+without a Play Console account. See README.txt for deployment steps.

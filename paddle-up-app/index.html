@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0f3d33"><meta name="description" content="Paddle Up: build cricket squads, run auctions, trade players and play friendly T20 matches with friends."><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Paddle Up"><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png"><link rel="apple-touch-icon" href="./icons/icon-192.png"><title>Paddle Up | Cricket Auction & Match</title>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;900&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--felt:#0f3d33;--deep:#0a2b24;--chalk:#f3efe0;--ink:#14211d;--brass:#e0ac35;--red:#a8271f}
+*{box-sizing:border-box}body{margin:0;background:var(--felt) repeating-linear-gradient(90deg,#0000 0 70px,#ffffff06 70px 140px);color:var(--chalk);font:15px/1.45 Figtree,system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:18px}
+h1,h2,h3,.big{font-family:'Big Shoulders Display',Impact,sans-serif;margin:.2em 0;line-height:1}h1{font-size:clamp(3rem,11vw,7rem)}h2{font-size:2.2rem}
+button{font:700 14px Figtree,sans-serif;border:2px solid var(--chalk);background:none;color:inherit;padding:9px 14px;border-radius:4px;cursor:pointer}
+button:disabled{opacity:.3;cursor:default}button.go,button.on{background:var(--brass);border-color:var(--brass);color:var(--ink)}button:focus-visible{outline:3px solid #fff}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
+.tag{border-left:10px solid var(--c);background:var(--deep);text-align:left;border-width:0 0 0 10px;border-style:solid;border-color:var(--c);padding:10px}
+.lot{background:var(--chalk);color:var(--ink);padding:22px;border-radius:4px 4px 40px 4px;box-shadow:10px 10px 0 var(--deep);display:grid;grid-template-columns:1fr auto;gap:12px}
+.lot h1{font-size:clamp(2.4rem,7vw,4.6rem)}.price{font-size:4rem;color:var(--red)}
+.clock{height:8px;background:var(--red);grid-column:1/-1;transition:width .6s linear}
+.paddle{width:112px;height:112px;border-radius:50%;background:var(--c);border:5px solid var(--chalk);color:#fff;margin-bottom:34px;position:relative;text-shadow:0 1px 3px #000}
+.paddle:after{content:'';position:absolute;left:44px;top:100px;width:14px;height:36px;background:#b98b52;border-radius:0 0 7px 7px}.paddle:active{transform:rotate(-8deg)}
+table{width:100%;border-collapse:collapse}td{padding:6px;border-bottom:1px solid #ffffff25}td:last-child{text-align:right}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+input{font:inherit;padding:9px;border-radius:4px;border:0;min-width:0}.chat{background:var(--deep);padding:10px;max-height:180px;overflow:auto}
+
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}body{min-height:100vh;overflow-x:hidden}main{max-width:900px;padding:clamp(12px,3vw,24px)}
+button{min-height:44px;padding:10px 14px;touch-action:manipulation}button:active{transform:translateY(1px)}
+input,select{font:inherit;padding:11px 12px;border-radius:8px;border:1px solid #ffffff35;background:#f7f5ec;color:var(--ink);min-width:0;max-width:100%;min-height:44px}
+.row{gap:10px}.grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,155px),1fr));gap:10px}
+.tag{width:100%;min-height:64px;border-radius:10px;padding:12px;line-height:1.35;overflow-wrap:anywhere}
+.lot{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:clamp(16px,3vw,24px);gap:12px;border-radius:14px 14px 28px 14px}
+.lot-player h1{font-size:clamp(2.2rem,7vw,4.6rem);overflow-wrap:anywhere}.lot-current{text-align:right;min-width:0}.price{font-size:clamp(2.2rem,8vw,4rem);line-height:1.05;overflow-wrap:anywhere}
+.eyebrow{font-size:.72rem;letter-spacing:.12em;font-weight:700;text-transform:uppercase;opacity:.7}
+.clock{width:100%;border-radius:20px;min-height:8px}.lot-recent{grid-column:1/-1;overflow-wrap:anywhere}
+.paddle{width:clamp(88px,24vw,112px);height:clamp(88px,24vw,112px);margin:0 0 28px;border-radius:50%;font-size:12px;padding:6px;white-space:normal;overflow-wrap:anywhere}
+.paddle:after{left:calc(50% - 7px);top:calc(100% - 1px)}
+.trade-panel{margin:18px 0;padding:14px;background:var(--deep);border:1px solid #ffffff24;border-radius:14px}
+.trade-panel summary{font-weight:700;font-size:1.08rem;cursor:pointer;min-height:34px;display:flex;align-items:center}
+.trade-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.trade-field{display:flex;flex-direction:column;gap:5px;min-width:0}.trade-field label{font-size:.8rem;font-weight:700;opacity:.85}.trade-field select,.trade-field input{width:100%}
+.trade-actions{grid-column:1/-1}.trade-offer{margin:9px 0;padding:12px;background:#ffffff0c;border:1px solid #ffffff20;border-radius:10px;overflow-wrap:anywhere}
+.trade-offer .row{margin:7px 0 0}.footer{margin:24px 0 6px;padding:14px 0;border-top:1px solid #ffffff25;font-size:.85rem;opacity:.9}.footer a{color:var(--chalk);font-weight:700}
+.table-wrap{width:100%;overflow-x:auto}.chat{border-radius:10px}
+@media(max-width:620px){
+ main{padding:12px}h1{font-size:clamp(2.8rem,15vw,5rem)}h2{font-size:1.9rem}
+ .row{align-items:stretch}.row>button{flex:1 1 auto}.row>input{flex:1 1 100%;width:100%}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tag{min-height:72px;padding:10px;font-size:.88rem;border-left-width:7px}
+ .lot{grid-template-columns:minmax(0,1fr);gap:10px;padding:16px}.lot-current{text-align:left;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px}.lot-current .price{grid-row:span 2}.lot-current b{font-size:.92rem}.lot-player h1{font-size:clamp(2.35rem,12vw,3.5rem)}
+ .paddle{width:min(40vw,118px);height:min(40vw,118px);font-size:11px;margin-bottom:28px}
+ .trade-grid{grid-template-columns:minmax(0,1fr)}.trade-actions{grid-column:auto}
+ table{font-size:.9rem}td{padding:8px 6px}
+}
+@media(max-width:360px){.grid{grid-template-columns:minmax(0,1fr)}.paddle{width:96px;height:96px}}
+
+
+.match-card{margin:14px 0;padding:14px;background:var(--deep);border:1px solid #ffffff25;border-radius:14px;min-width:0}
+.match-card h3{margin:.15em 0 .55em}.match-top{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:var(--chalk);color:var(--ink);padding:16px;border-radius:14px}
+.match-score{font:900 clamp(2rem,7vw,3.4rem)/1 'Big Shoulders Display',Impact,sans-serif}.match-vs{font-weight:900;opacity:.55}.match-small{font-size:.83rem;opacity:.8}.match-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 0;border-bottom:1px solid #ffffff20}.match-line:last-child{border-bottom:0}.match-line .match-name{flex:1 1 140px;min-width:0;overflow-wrap:anywhere}.match-line .match-tools{display:flex;gap:5px;flex-wrap:wrap}.match-tools button{min-height:36px;padding:6px 9px;font-size:12px}.match-chip{display:inline-block;background:#ffffff16;padding:5px 9px;border-radius:999px;font-size:.8rem;margin:2px}.match-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}.match-actions button{min-height:54px}.match-scoretable{overflow-x:auto}.match-scoretable table{min-width:470px}.match-scoretable th{text-align:left;padding:7px;border-bottom:1px solid #ffffff45}.match-scoretable td{text-align:left}.match-scoretable td:last-child{text-align:right}.match-commentary{max-height:210px;overflow:auto;background:#061b17;padding:10px;border-radius:10px}.match-commentary div{padding:5px 0;border-bottom:1px solid #ffffff16}.match-status{padding:10px 12px;border-left:4px solid var(--brass);background:#ffffff0d;border-radius:6px;margin:10px 0}.match-bench{margin-top:10px}.match-bench summary{cursor:pointer;padding:8px 0;font-weight:700}.match-muted{opacity:.7;font-size:.86rem}
+@media(max-width:620px){.match-top{grid-template-columns:1fr auto 1fr;padding:12px 8px}.match-actions{grid-template-columns:1fr}.match-actions button{min-height:48px}.match-line{align-items:flex-start}.match-line .match-tools{width:100%}.match-tools button{flex:1 1 auto}}
+
+/* Paddle Up app shell / PWA */
+:root{color-scheme:dark;--safe-bottom:env(safe-area-inset-bottom,0px)}
+body{padding-bottom:calc(82px + var(--safe-bottom));}
+.app-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;margin:0 0 18px;background:linear-gradient(135deg,#09271f,#164d3e);border:1px solid #ffffff22;border-radius:16px;box-shadow:0 12px 32px #00130f44}
+.app-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.app-mark{width:44px;height:44px;flex:0 0 44px;border-radius:13px;display:grid;place-items:center;background:var(--brass);color:var(--ink);font:900 23px/1 'Big Shoulders Display',Impact,sans-serif;box-shadow:inset 0 0 0 2px #fff5}
+.app-brand strong{display:block;font:900 1.5rem/1 'Big Shoulders Display',Impact,sans-serif;letter-spacing:.06em}
+.app-brand small{display:block;margin-top:4px;font-size:.65rem;letter-spacing:.13em;opacity:.7}
+.app-header-actions{display:flex;gap:7px;align-items:center;flex-shrink:0}.app-header-actions button{min-height:40px;padding:8px 11px}
+.app-nav{position:fixed;z-index:30;left:0;right:0;bottom:0;padding:8px 10px calc(8px + var(--safe-bottom));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;background:#071f19f2;border-top:1px solid #ffffff25;backdrop-filter:blur(14px)}
+.app-nav button{border:0;background:transparent;color:#cbd8d2;min-width:0;min-height:48px;padding:5px 2px;border-radius:10px;font-size:.72rem;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.app-nav button span:first-child{font-size:1.05rem;line-height:1}.app-nav button.active{background:#e0ac3522;color:#f1c75d;box-shadow:inset 0 0 0 1px #e0ac3566}
+.app-nav button:disabled{opacity:.3}
+.app-hero{padding:clamp(18px,4vw,30px);border-radius:20px;background:linear-gradient(140deg,#f3efe0 0%,#e7dfc5 100%);color:var(--ink);position:relative;overflow:hidden;box-shadow:0 15px 40px #061e1944}
+.app-hero:after{content:'PU';position:absolute;right:-6px;bottom:-44px;font:900 clamp(8rem,25vw,15rem)/1 'Big Shoulders Display',Impact,sans-serif;color:#0f3d330c;pointer-events:none}
+.app-hero h1{font-size:clamp(3.5rem,13vw,6.2rem);color:var(--ink);position:relative;z-index:1}.app-hero p{max-width:560px;position:relative;z-index:1}.app-hero .row{position:relative;z-index:1}
+.app-section{margin:17px 0;padding:16px;border:1px solid #ffffff22;border-radius:16px;background:#0a2b24cc}
+.app-section h2,.app-section h3{margin-top:0}.app-feature-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.app-feature{padding:14px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0a;min-width:0}.app-feature b{display:block;margin:5px 0}.app-feature .emoji{font-size:1.5rem}
+.app-actions{display:flex;flex-wrap:wrap;gap:9px}.app-actions>*{flex:1 1 145px}
+.app-stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.app-stat{padding:12px;border-radius:12px;background:#ffffff0d;border:1px solid #ffffff16;min-width:0}.app-stat strong{display:block;font:900 1.7rem/1.1 'Big Shoulders Display',Impact,sans-serif}.app-stat small{font-size:.75rem;opacity:.75}
+.ad-slot{min-height:96px;width:100%;max-width:760px;margin:18px auto;padding:14px 16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:5px;border:1px dashed #d7bd70a8;border-radius:14px;background:linear-gradient(135deg,#ffffff08,#e0ac350d);color:#e7dec7}
+.ad-slot .ad-label{font-size:.6rem;font-weight:700;letter-spacing:.16em;opacity:.65}.ad-slot strong{font-size:.95rem}.ad-slot small{opacity:.68;font-size:.76rem}
+.team-analytics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:12px 0}.team-analytics .app-stat{padding:10px}.team-card{border-left:6px solid var(--c);background:var(--deep);padding:14px;border-radius:13px;min-width:0}.team-card h3{margin:0 0 6px}.team-card button{width:100%;text-align:left;border:0;background:transparent;padding:0;min-height:unset}
+.season-table{width:100%;min-width:430px}.season-table th,.season-table td{padding:8px 6px;text-align:left;border-bottom:1px solid #ffffff20;white-space:nowrap}.season-table td:last-child{text-align:right}.season-wrap{overflow:auto;border-radius:12px}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff20}.settings-row:last-child{border-bottom:0}.settings-row small{display:block;opacity:.7}
+.install-note{padding:12px;border:1px solid #ffffff26;background:#ffffff0a;border-radius:12px;margin-top:12px}
+.app-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:100px;background:#e0ac3520;color:#f4ca66;font-size:.75rem;font-weight:700}
+.app-empty{padding:24px 14px;text-align:center;border:1px dashed #ffffff35;border-radius:14px;opacity:.86}
+@media(min-width:760px){body{padding-bottom:25px}.app-nav{position:static;max-width:900px;margin:8px auto 20px;border:1px solid #ffffff20;border-radius:14px;padding:7px;background:#071f19bb;grid-template-columns:repeat(5,1fr)}.app-nav button{flex-direction:row;font-size:.85rem}.app-nav button span:first-child{font-size:1rem}.app-header{margin-top:10px}.app-header-actions button{min-width:110px}}
+@media(max-width:520px){main{padding:10px}.app-header{padding:10px;border-radius:13px}.app-mark{width:40px;height:40px;flex-basis:40px}.app-brand strong{font-size:1.35rem}.app-brand small{font-size:.55rem}.app-header-actions button{font-size:.75rem;min-height:38px;padding:7px 9px}.app-feature-grid{grid-template-columns:1fr 1fr}.app-stat-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.team-analytics{grid-template-columns:repeat(2,minmax(0,1fr))}.app-section{padding:13px}.app-nav button{font-size:.66rem}}
+@media(max-width:360px){.app-brand small{display:none}.app-header-actions button{font-size:.68rem}.app-nav{padding-left:4px;padding-right:4px}}
+
+</style></head><body><main id="app" role="main" aria-live="polite"></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+
+const T=[['Chennai','#b88a00'],['Mumbai','#1459a8'],['Bengaluru','#b4232a'],['Kolkata','#5b3a86'],['Hyderabad','#d85d12'],['Delhi','#177d9c'],['Mullanpur','#c43b5c'],['Jaipur','#c0367e'],['Ahmedabad','#34506e'],['Lucknow','#2b7a5b']];
+// name,2026 price (Cr),role: B bat, W keeper, A all-round, F pace, S spin; * overseas; u uncapped
+const D=[
+'Ruturaj Gaikwaad,18,B;Sanju Samsan,18,W;Kartik Sharman,14.2,Wu;Prashant Veeru,14.2,Au;Shivam Dubey,12,A;Noor Ahmed,10,S*;Rahul Chaher,5.2,S;Khaleel Ahmad,4.8,F;M.S. Dhoney,4,Wu;Anshul Kambhoj,3.4,Fu;Dewald Bravis,2.2,B*;Akeal Hussein,2,S*;Matt Henrey,2,F*;Ayush Mhatrey,.3,Bu',
+'Jasprit Boomrah,18,F;Hardik Pandey,16.35,A;Surya Kumar Yadhav,16.35,B;Rohit Sharman,16.3,B;Trent Bolt,12.5,F*;Deepak Chaher,9.25,F;Tilak Verman,8,B;Will Jax,5.25,A*;Naman Dheer,5.25,Au;A. Ghazanfer,4.8,S*;Shardul Thakor,2,A;Mitchell Santer,2,S*;Quinton de Cock,1,W*;Ryan Rickleton,1,W*',
+'Virat Kohly,21,B;Josh Hazelwood,12.5,F*;Phil Sault,11.5,W*;Rajat Patidaar,11,B;Jitesh Sharman,11,W;Bhuvi Kumar,10.75,F;Venkatesh Ayyar,7,A;Rasikh Salaam,6,Fu;Krunal Pandey,5.75,A;Mangesh Yadhav,5.2,Au;Tim Davidson,3,B*;Jacob Bethel,2.6,A*;Devdutt Paddikal,2,B;Jacob Duffey,2,F*',
+'Cameron Greene,25.2,A*;Matheesha Pathirane,18,F*;Rinku Sing,13,B;Sunil Narayan,12,A*;Varun Chakraborty,12,S;Harshit Raana,4,Fu;Ramandeep Sing,4,Au;Angkrish Raghuvanshy,3,Bu;Tejasvi Sing,3,Wu;Vaibhav Arorra,1.8,Fu;Ajinkya Rahaney,1.5,B;Rovman Powel,1.5,B*;Finn Allan,2,W*;Rachin Ravindran,2,A*',
+'Heinrich Klassen,23,W*;Pat Cummings,18,F*;Travis Heed,14,B*;Abhishek Sharman,14,A;Liam Livingston,13,A*;Ishan Kishen,11.25,W;Harshal Patail,8,F;Nitish Reddey,6,A;Jack Edward,3,A*u;Salil Arorra,1.5,Wu;Eshan Malinge,1.2,F*;Jaydev Unadkatt,1,F;Kamindu Mendes,.75,A*;Zeeshan Ansary,.4,Su',
+'Axar Patail,16.5,A;K.L. Raahul,14,W;Kuldeep Yadhav,13.25,S;Mitchell Stark,11.75,F*;T. Natrajan,10.75,F;Tristan Stubs,10,B*;Auqib Nabbi,8.4,Au;Mukesh Kumaar,8,F;Nitish Raana,4.2,B;Abhishek Porrel,4,Wu;Pathum Nisanka,4,B*;David Millar,2,B*;Ben Duckitt,2,B*;Prithvi Shaaw,.75,B',
+'Shreyas Ayyar,26.75,B;Arshdeep Sing,18,F;Yuzi Chahel,18,S;Marcus Stoinus,11,A*;Marco Jensen,7,A*;Shashank Sing,5.5,Bu;Ben Dwarshuys,4.4,A*;Nehal Wadera,4.2,Bu;Prabhsimran Sing,4,Wu;Priyansh Aarya,3.8,Bu;Mitch Owens,3,A*;Cooper Conolly,3,A*;Azmat Omarzay,2.4,A*;Lockie Fergusson,2,F*',
+'Yashasvi Jaiswaal,18,B;Riyan Paraag,14,A;Ravi Jadeja Sr,14,A;Dhruv Jurrel,14,W;Jofra Archar,12.5,F*;Shimron Hetmayer,11,B*;Ravi Bishnoy,7.2,S;Tushar Deshpandey,6.5,F;Sandeep Sharman,4,F;Nandre Berger,3.5,F*;Sam Curren,2.4,A*;Adam Millne,2.4,F*;Vaibhav Sooryavanshy,1.1,Bu;Donovan Ferreyra,1,W*',
+'Rashid Kahn,18,S*;Shubhman Gil,16.5,B;Jos Butler,15.75,W*;Mohammed Siraaj,12.25,F;Kagiso Rabaada,10.75,F*;Prasidh Krishnan,9.5,F;Sai Sudarshan,8.5,B;Jason Holdar,7,A*;Rahul Tewatiya,4,A;Shahrukh Kahn,4,Bu;Washington Sundhar,3.2,A;Sai Kishor,2,S;Glenn Philips,2,B*;Ishant Sharman,.75,F',
+'Rishab Pant Jr,27,W;Nicholas Pooraan,21,W*;Mayank Yadhav,11,F;Mohammed Shammi,10,F;Avesh Kahn,9.75,F;Josh Inglish,8.6,W*;Abdul Samed,4.2,Bu;Ayush Badony,4,B;Mohsin Kahn,4,Fu;Mitchell Marsch,3.4,A*;Shahbaz Ahmad,2.4,A;Aiden Markraam,2,B*;Anrich Nortjay,2,F*;Arjun Tendulker,.3,Au'];
+
+const EXTRA=[
+'Abhishik Shawrma,2,A;Devon Conway,2,W*;Daryl Mitchell,2,A*;Maheesh Theekshana,1,S*;Simarjeet Singh,.75,F;Nishant Sindhu,.3,Au;Shaik Rasheed,.3,Bu',
+'Ben Strokes,2,A*;Tim David,3,B*;Gerald Coetzee,2,F*;Piyush Chawla,1,S;Luke Wood,1,F*;Kumar Kartikeya,.3,S;Duan Jansen,.5,F*',
+'Faf du Plessis,2,B*;Anuj Rawat,1,Wu;Mahipal Lomror,1,Bu;Reece Topley,1,F*;Alzarri Joseph,2,F*;Manoj Bhandage,.3,Au;Suyash Prabhudessai,.3,Bu',
+'Andre Russell,6,A*;Mitchell Starc,2,F*;Manish Pandey,1,B;Suyash Sharma,.3,Su;KS Bharat,.3,W;Chetan Sakariya,.5,F;N Jagadeesan,.3,W',
+'Marco Jansen,2,A*;Umran Malik,1,Fu;Mayank Agarwal,1,B;Rahul Tripathi,1,B;Abdul Samad,1,Bu;Glenn Phillips,2,W*;T Natarajan,2,F',
+'Ben Ducket,2,B*;David Warner,2,B*;Lalit Yadav,.3,Au;Pravin Dubey,.3,Su;Yash Dhull,.3,Bu;Lungi Ngidi,1,F*;Mustafizur Rahman,1,F*',
+'Vabhav Soryanshi,1.1,Bu;Harpreet Brar,1,S;Atharva Taide,.3,Bu;Nathan Ellis,1,F*;Sikandar Raza,1,A*;Chris Woakes,2,A*;Rishi Dhawan,.5,A',
+'Obed McCoy,1,F*;Kuldeep Sen,1,F;Navdeep Saini,1,F;Tom Kohler-Cadmore,1,W*;K.C. Cariappa,.3,Su;Kuldip Yadav,.3,Fu;Abid Mushtaq,.3,Au',
+'Matthew Wade,2,W*;Wriddhiman Saha,1,W;Vijay Shankar,1,A;Abhinav Manohar,1,B;Darshan Nalkande,.3,Fu;Sushant Mishra,.3,Fu;Spencer Johnson,2,F*',
+'Deepak Hooda,1,A;Krishnappa Gowtham,1,A;Kyle Mayers,2,A*;Naveen-ul-Haq,2,F*;Yudhvir Singh,.3,Fu;Prerak Mankad,.3,Au;Amit Mishra,.5,S'
+];
+const P=D.flatMap((s,t)=>s.split(';').map(x=>{const[n,p,r]=x.split(',');return{n,t,p:+p,r:r[0],o:r.includes('*'),u:r.includes('u')}})).concat(EXTRA.flatMap((s,t)=>s.split(';').map(x=>{const[n,p,r]=x.split(',');return{n,t,p:+p,r:r[0],o:r.includes('*'),u:r.includes('u')}}))).map((x,i)=>({...x,i}));
+const RN={B:'Batter',W:'Wicketkeeper',A:'All-rounder',F:'Pace bowler',S:'Spinner'},KEY='paddleup2',$=document.getElementById('app');
+let S,view=null,sound=true,appTab='home',deferredInstallPrompt=null,installInfoOpen=false,pwaInstalledEvent=false,tradeForm={from:null,to:null,give:null,get:null,cash:'0',open:false};
+const cr=v=>'₹'+(+v.toFixed(2))+' Cr',rnd=n=>Math.round(n*100)/100,rating=p=>Math.min(97,Math.round(60+Math.sqrt(p.p)*7));
+const fresh=()=>({phase:'setup',mode:'mini',diff:1,humans:[],ready:{},members:{},chat:[],tradeOffers:[],match:null,matchHistory:[],matchPick:[],matchOvers:20,len:12,keep:T.map(()=>[])});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+function beep(f){if(!sound)return;try{beep.c=beep.c||new AudioContext;const o=beep.c.createOscillator(),g=beep.c.createGain();o.frequency.value=f;g.gain.value=.05;o.connect(g).connect(beep.c.destination);o.start();o.stop(beep.c.currentTime+.09)}catch{}}
+function speakCue(text){if(!sound)return;try{if(typeof speechSynthesis!=='undefined'&&typeof SpeechSynthesisUtterance!=='undefined'){const u=new SpeechSynthesisUtterance(text);u.rate=1.05;u.pitch=1;speechSynthesis.speak(u)}else beep(900)}catch{beep(900)}}
+const base=p=>p.p>=8?2:p.p>=3?1:p.p>=1?.5:.3;
+const next=()=>S.lead==null?base(P[S.queue[S.lot]]):rnd(S.bid+(S.bid<1?.1:S.bid<5?.25:.5));
+// Keep enough for an XI, but do not lock away cash for a 17-player roster.
+const can=(t,p,a)=>{const q=S.teams[t],reserve=.3*Math.max(0,11-q.squad.length);return q.squad.length<25&&(!p.o||q.squad.filter(x=>P[x.i].o).length<8)&&q.purse-a>=reserve-.001};
+function cost(t,ids){let c=0,k=0;return ids.map(i=>{const p=P[i];const v=S.mode=='mini'?p.p:p.u?4:[18,14,11,18,14][k++]??14;c+=v;return{i,v,how:'Retained'}})}
+function keepError(ids){if(S.mode=='mini'){if(ids.reduce((a,i)=>a+P[i].p,0)>125)return'Retentions cost more than the ₹125 Cr purse';return ids.filter(i=>P[i].o).length>8?'At most 8 overseas players':''}
+ const u=ids.filter(i=>P[i].u).length;return ids.length>6?'At most 6 retentions':u>2?'At most 2 uncapped':ids.length-u>5?'At most 5 capped':''}
+function botKeep(t){const ids=[];P.filter(p=>p.t==t).sort((a,b)=>b.p-a.p).slice(0,S.mode=='mini'?9:4).forEach(p=>{if(!keepError([...ids,p.i])&&(S.mode!='mini'||ids.reduce((a,i)=>a+P[i].p,p.p)<=100))ids.push(p.i)});return ids}
+function start(){S.teams=T.map((_,t)=>{const ids=S.humans.includes(t)?S.keep[t]:botKeep(t),squad=cost(t,ids);return{squad,purse:rnd(125-squad.reduce((a,x)=>a+x.v,0)),rtm:S.mode=='mega'?Math.max(0,6-ids.length):0}});
+ const kept=new Set(S.teams.flatMap(q=>q.squad.map(x=>x.i)));
+ S.queue=P.filter(p=>!kept.has(p.i)).map(p=>[p.i,(p.p>=10?0:p.p>=3?1:2)+Math.random()]).sort((a,b)=>a[1]-b[1]).map(x=>x[0]);
+ Object.assign(S,{phase:'auction',lot:0,log:[],paused:true});open()}
+function open(){if(S.lot>=S.queue.length){S.phase='done';return}const p=P[S.queue[S.lot]];Object.assign(S,{bid:base(p),lead:null,clock:S.len,rtm:null});
+ S.val=T.map((_,t)=>{const q=S.teams[t],same=q.squad.filter(x=>P[x.i].r==p.r).length;return p.p*(.55+Math.random()*.65)*S.diff*(same<3?1.2:same>6?.6:1)+(q.squad.length<18?.6:0)})}
+function bid(t){const p=P[S.queue[S.lot]],a=next();if(S.phase!='auction'||S.rtm!=null||t==S.lead||!can(t,p,a))return false;S.bid=a;S.lead=t;S.clock=S.len;beep(520+t*25);return true}
+function botBid(){const p=P[S.queue[S.lot]],a=next(),c=T.map((_,t)=>t).filter(t=>!S.humans.includes(t)&&t!=S.lead&&S.val[t]>=a&&can(t,p,a));return c.length?bid(c[Math.random()*c.length|0]):false}
+function hammer(match){const i=S.queue[S.lot],p=P[i],prev=p.t;let w=S.lead;
+ if(w!=null&&match===undefined&&w!=prev&&S.teams[prev].rtm&&can(prev,p,S.bid)){if(S.humans.includes(prev)){S.rtm=prev;return}match=S.val[prev]>=S.bid}
+ if(match){w=prev;S.teams[w].rtm--}
+ if(w!=null){S.teams[w].squad.push({i,v:S.bid,how:match?'Right to match':'Auction'});S.teams[w].purse=rnd(S.teams[w].purse-S.bid);beep(900);speakCue('Sold to '+T[w][0]+' team')}
+ S.log.unshift({i,w,v:S.bid});S.lot++;open()}
+function power(q){let o=0,n=0,s=0;[...q.squad].map(x=>P[x.i]).sort((a,b)=>b.p-a.p).forEach(p=>{if(n<11&&(!p.o||o<4)){o+=p.o;n++;s+=rating(p)}});return Math.round(s/11)}
+const tag=(t,body,a='')=>`<button class="tag" style="--c:${T[t][1]}" ${a}>${body}</button>`;
+const squad=t=>`<h3>${T[t][0]} squad (${S.teams[t].squad.length})</h3><table>${S.teams[t].squad.map(x=>`<tr><td>${P[x.i].n}${P[x.i].o?' ✈':''}<br><small>${RN[P[x.i].r]}, ${x.how}</small></td><td>${cr(x.v)}</td></tr>`).join('')}</table>`;
+
+// Web ad placements are intentionally placeholders until a verified adult-owned publisher account is connected.
+const ADS_CONFIG={provider:'adsense',publisherId:'',slots:{home:'',homeExtra:'',teams:'',teamsExtra:'',season:'',matches:'',settings:''}};
+function adsAllowed(){return !!S&&S.phase!=='auction'&&!['matchLineups','matchToss','matchLive','matchBreak'].includes(S.phase);}
+function adSlot(slot){if(!adsAllowed())return '';const ok=/^ca-pub-\d{16}$/.test(ADS_CONFIG.publisherId)&&/^\d+$/.test(String(ADS_CONFIG.slots[slot]||''));if(ok)return `<aside class="ad-slot" data-ad-placement="${esc(slot)}" aria-label="Advertisement"><span class="ad-label">ADVERTISEMENT</span><ins class="adsbygoogle" style="display:block;width:100%" data-ad-client="${esc(ADS_CONFIG.publisherId)}" data-ad-slot="${esc(ADS_CONFIG.slots[slot])}" data-ad-format="auto" data-full-width-responsive="true"></ins></aside>`;return `<aside class="ad-slot" data-ad-placement="${esc(slot)}" aria-label="Advertisement"><span class="ad-label">ADVERTISEMENT</span><strong>Ad space reserved</strong><small>Reserved for an approved ad provider. No ads are active yet.</small></aside>`;}
+function isInstalledApp(){return pwaInstalledEvent||navigator.standalone===true||['standalone','fullscreen','minimal-ui'].some(mode=>{try{return window.matchMedia(`(display-mode: ${mode})`).matches}catch{return false}});}
+function appHeader(){return `<header class="app-header"><div class="app-brand"><span class="app-mark" aria-hidden="true">PU</span><div><strong>PADDLE UP</strong><small>AUCTIONS · TRADES · MATCH DAY</small></div></div><div class="app-header-actions">${isInstalledApp()?'':btn('install',deferredInstallPrompt?'Install app':'Get the app','','go')}</div></header>`;}
+function appNav(){const tabs=[['home','⌂','Home'],['teams','♟','Teams'],['matches','🏏','Matches'],['season','▤','Season'],['settings','⚙','Settings']];return `<nav class="app-nav" aria-label="Main navigation">${tabs.map(([id,ico,label])=>`<button data-a="tab" data-v="${id}" class="${appTab===id?'active':''}" aria-current="${appTab===id?'page':'false'}" ${!NET.role&&id!=='home'&&id!=='settings'?'disabled':''}><span>${ico}</span><span>${label}</span></button>`).join('')}</nav>`;}
+function landingPanel(){const recent=Array.isArray(S.matchHistory)?S.matchHistory.length:0;return `<section class="app-hero"><span class="app-pill">FRIENDS · CRICKET · STRATEGY</span><h1>Paddle Up.</h1><p>Build your squad, win the auction, trade players and take your team onto the pitch. Made for friendly cricket battles with your group.</p><div class="row"><span class="app-pill">${P.length} players in the pool</span><span class="app-pill">10 city teams</span></div></section><section class="app-section"><h2>Get on the pitch</h2><p class="match-small">Host a room and share the code, join your friend's room, or play a local solo game.</p><div class="row"><input id="name" placeholder="Your name" maxlength="14" aria-label="Your name"><button class="go" data-a="create">Host a room</button></div><div class="row"><input id="code" placeholder="6-character room code" maxlength="6" value="${esc(location.hash.slice(1))}" aria-label="Room code"><button class="go" data-a="join">Join room</button></div><div class="row">${btn('solo','Play on one device','', 'on')}${S.code?btn('resume','Resume room '+esc(S.code)):''}</div><p><b>${esc(note)}</b></p></section><div class="app-feature-grid"><article class="app-feature"><span class="emoji">🔨</span><b>Live auctions</b><small>Host a room, manage a purse and build a squad with friends.</small></article><article class="app-feature"><span class="emoji">🔁</span><b>Player trading</b><small>Swap squad members and in-game purse with owner approval.</small></article><article class="app-feature"><span class="emoji">🏏</span><b>Match mode</b><small>Set your XI, choose orders and play 5, 10 or 20-over matches.</small></article><article class="app-feature"><span class="emoji">🏆</span><b>Season table</b><small>Track wins, draws, points and recent match form.</small></article></div>${adSlot('homeExtra')}${installInfoOpen?`<section class="install-note"><b>Install instructions</b><p><b>Android / Chrome:</b> browser menu → Install app or Add to Home screen.</p><p><b>iPhone / Safari:</b> Share → Add to Home Screen.</p><p><b>Desktop:</b> use the install icon or browser menu.</p></section>`:''}${adSlot('home')}<section class="app-section"><h3>Recent activity</h3><div class="app-stat-grid"><div class="app-stat"><strong>${recent}</strong><small>Matches saved</small></div><div class="app-stat"><strong>${P.length}</strong><small>Player pool</small></div><div class="app-stat"><strong>10</strong><small>City teams</small></div></div><small class="match-muted">Match history is saved with the room on the host's device. Multiplayer rooms use a peer connection; the host should remain online.</small></section>`;}
+function teamAnalysis(t){const q=S.teams?.[t];if(!q)return null;const players=q.squad.map(x=>P[x.i]).filter(Boolean),roleCounts={B:0,W:0,A:0,F:0,S:0};players.forEach(p=>roleCounts[p.r]=(roleCounts[p.r]||0)+1);const overseas=players.filter(p=>p.o).length;return {players,roleCounts,overseas,bestXI:power(q),purse:q.purse};}
+function teamsPanel(){if(!S.teams)return `<h2>Team room</h2><div class="app-empty">Start or join a room and complete retentions to unlock team profiles.</div>`;const cards=T.map((team,t)=>{const a=teamAnalysis(t),isHuman=humanTeams().includes(t),own=NET.role==='solo'?'You':owner(t)?.n||'Computer';return `<article class="team-card" style="--c:${team[1]}"><button data-a="view" data-v="${t}"><h3>${esc(team[0])}</h3><span class="match-small">${esc(own)} · ${isHuman?'Human team':'Computer team'}</span><div class="team-analytics"><div class="app-stat"><strong>${a.players.length}</strong><small>Players</small></div><div class="app-stat"><strong>${a.bestXI}</strong><small>XI rating</small></div><div class="app-stat"><strong>${a.overseas}</strong><small>Overseas</small></div><div class="app-stat"><strong>${cr(a.purse)}</strong><small>Purse left</small></div></div><small>Bat ${a.roleCounts.B} · WK ${a.roleCounts.W} · AR ${a.roleCounts.A} · Pace ${a.roleCounts.F} · Spin ${a.roleCounts.S}</small></button></article>`;}).join('');return `<h2>Team profiles</h2><p class="match-small">Squad balance, overseas count, rating and remaining purse at a glance. Player ratings are in-app estimates, not official statistics.</p><div class="grid">${cards}</div>${adSlot('teamsExtra')}${view!=null?squad(view):''}${adSlot('teams')}`;}
+function seasonPanel(){if(!S.teams)return `<h2>Season hub</h2><div class="app-empty">Start or join a room to track a season.</div>`;const hist=S.matchHistory||[];const rows=T.map((team,t)=>{const games=hist.filter(x=>x.teamA===t||x.teamB===t),wins=games.filter(x=>x.result?.winner===t).length,draws=games.filter(x=>x.result?.winner==null).length,loss=games.length-wins-draws,pts=wins*2+draws,form=games.slice(0,5).reverse().map(x=>x.result?.winner==null?'D':x.result?.winner===t?'W':'L').join(' ');return{t,g:games.length,w:wins,d:draws,l:loss,pts,form};}).sort((a,b)=>b.pts-a.pts||b.w-a.w||b.g-a.g);const table=rows.map((x,i)=>`<tr><td>${i+1}. <b>${esc(T[x.t][0])}</b></td><td>${x.g}</td><td>${x.w}</td><td>${x.d}</td><td>${x.l}</td><td><b>${x.pts}</b></td><td>${x.form||'—'}</td></tr>`).join('');const recent=hist.slice(0,12).map(x=>`<div class="match-line"><span class="match-name"><b>${esc(T[x.teamA][0])} ${x.scoreA??'—'} – ${x.scoreB??'—'} ${esc(T[x.teamB][0])}</b><br><small>${esc(x.result?.text||'Result unavailable')} · ${new Date(x.created||Date.now()).toLocaleDateString()}</small></span></div>`).join('');return `<h2>Season hub</h2><p class="match-small">Standings award 2 points for a win, 1 for a tie and 0 for a loss. No net run rate is shown because the saved match summary does not retain all overs data.</p><div class="app-stat-grid"><div class="app-stat"><strong>${hist.length}</strong><small>Matches played</small></div><div class="app-stat"><strong>${hist.filter(x=>x.result?.winner!=null).length}</strong><small>Decided games</small></div><div class="app-stat"><strong>${hist.filter(x=>x.result?.winner==null).length}</strong><small>Tied games</small></div></div><div class="season-wrap"><table class="season-table"><thead><tr><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>Pts</th><th>Last 5</th></tr></thead><tbody>${table}</tbody></table></div><section class="app-section"><h3>Recent results</h3>${recent||'<p class="match-muted">No completed matches yet.</p>'}</section>${adSlot('season')}`;}
+function matchesPanel(){if(S.phase.startsWith('match'))return `<h2>Match day</h2>${matchScreen()}${S.phase==='matchHub'?adSlot('matches'):''}`;const eligible=humanTeams().filter(t=>matchOwnerAvailable(t)&&(S.teams?.[t]?.squad?.length||0)>=11&&S.teams[t].squad.filter(x=>!P[x.i].o).length>=7);return `<h2>Match day</h2><section class="app-section"><p>Ready for a game? Only teams assigned to human participants can enter Match Mode.</p><div class="app-stat-grid"><div class="app-stat"><strong>${eligible.length}</strong><small>Eligible human teams</small></div><div class="app-stat"><strong>${S.matchHistory?.length||0}</strong><small>Saved results</small></div><div class="app-stat"><strong>${S.matchOvers||20}</strong><small>Overs selected</small></div></div>${S.phase==='done'&&eligible.length>=2?btn('openMatchCentre','Open Match Centre','','go'):'<p class="match-muted">Finish the auction and make sure at least two human teams have a full squad of 11 to unlock Match Centre.</p>'}</section>${(S.matchHistory||[]).length?`<section class="app-section"><h3>Latest result</h3><p>${esc(S.matchHistory[0].result?.text||'Match completed')}</p></section>`:''}${adSlot('matches')}`;}
+function settingsPanel(){return `<h2>App settings</h2><section class="app-section"><div class="settings-row"><div><b>Match and auction sounds</b><small>Sound effects and spoken auction calls</small></div>${btn('sound',sound?'On':'Off','',sound?'on':'')}</div>${isInstalledApp()?'':`<div class="settings-row"><div><b>Install Paddle Up</b><small>Add it to your home screen like an app</small></div>${btn('install',deferredInstallPrompt?'Install app':'Install / help','','go')}</div>`}<div class="settings-row"><div><b>Share Paddle Up</b><small>Share the app link with your friends</small></div>${btn('shareApp','Share')}</div><div class="settings-row"><div><b>Export room backup</b><small>Download the current room data as JSON</small></div>${btn('exportBackup','Export')}</div><div class="settings-row"><div><b>Feedback</b><small>Send suggestions to the Paddle Up feedback page</small></div><a href="https://www.instagram.com/PaddleUpAuctionOfficial/" target="_blank" rel="noopener noreferrer">@PaddleUpAuctionOfficial</a></div></section>${installInfoOpen?`<section class="install-note"><b>Install instructions</b><p><b>Android / Chrome:</b> use the browser menu and choose Install app or Add to Home screen.</p><p><b>iPhone / Safari:</b> tap Share, then Add to Home Screen.</p><p><b>Desktop:</b> use the install icon in the address bar or the browser menu.</p></section>`:''}<section class="app-section"><h3>Privacy & connection</h3><p class="match-small">Your room data is stored in the browser on the host's device and synchronized to connected participants. The host should stay online for a live room. Installing the app does not move your data to a cloud account.</p><p class="match-small">Offline: the app shell can open after it has been cached. Hosting or joining multiplayer rooms still requires an internet connection.</p></section><section class="app-section"><h3>Ad spaces</h3><p class="match-small">Seven labelled, non-overlay ad areas are available across Home, Teams, Season, Match Centre and Settings. They are hidden during active bidding and live match play. Ads are not active until a publisher account is approved and connected.</p></section>${adSlot('settings')}`;}
+function initPWA(){if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});}
+function initAds(){if(!/^ca-pub-\d{16}$/.test(ADS_CONFIG.publisherId))return;if(!document.getElementById('paddle-adsense-script')){const script=document.createElement('script');script.id='paddle-adsense-script';script.async=true;script.crossOrigin='anonymous';script.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS_CONFIG.publisherId);document.head.appendChild(script)}document.querySelectorAll('ins.adsbygoogle:not([data-paddle-requested="true"])').forEach(el=>{el.dataset.paddleRequested='true';try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{delete el.dataset.paddleRequested}})}
+
+
+const humanTeams=()=>NET.role==='solo'?[...new Set(S.humans||[])]:[...new Set(Object.values(S.members||{}).map(m=>m.t).filter(t=>Number.isInteger(t)))];
+const matchOwnerAvailable=t=>NET.role==='solo'?S.humans.includes(t):Object.values(S.members||{}).some(m=>m.t===t&&m.on);
+const controlsMatchTeam=(t,who)=>NET.role==='solo'?who===cid&&S.humans.includes(t):S.members?.[who]?.t===t;
+const matchOversText=balls=>`${Math.floor(balls/6)}.${balls%6}`;
+const matchBowlerLimit=overs=>Math.max(1,Math.ceil(overs/5));
+const matchPowerplayOvers=overs=>overs===20?6:overs>=15?5:overs>=12?4:overs>=9?3:overs>=7?2:overs>=5?1:0;
+const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+const battingSkill=p=>clamp(rating(p)+(p.r==='B'?7:p.r==='W'?4:p.r==='A'?2:-4),50,99);
+const bowlingSkill=p=>clamp(rating(p)+(p.r==='F'||p.r==='S'?8:p.r==='A'?3:-10),45,99);
+function suggestedXI(t){
+ const squad=[...(S.teams?.[t]?.squad||[])];
+ const ordered=squad.sort((a,b)=>{
+  const pa=P[a.i],pb=P[b.i];
+  const score=x=>x.v+(P[x.i].r==='W'?1.5:0)+(P[x.i].r==='F'||P[x.i].r==='S'?1:0)+(P[x.i].r==='A'?.75:0);
+  return score(b)-score(a);
+ });
+ const xi=[];let overseas=0;
+ for(const x of ordered){if(xi.length>=11)break;if(P[x.i].o&&overseas>=4)continue;xi.push(x.i);if(P[x.i].o)overseas++;}
+ return xi;
+}
+function createMatchState(a,b){
+ const xa=suggestedXI(a),xb=suggestedXI(b);
+ const makeLineup=(t,xi)=>({xi,captain:xi[0]??null,keeper:xi.find(i=>P[i].r==='W')??xi[0]??null,ready:false});
+ return {id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),teamA:a,teamB:b,overs:[5,10,20].includes(+S.matchOvers)?+S.matchOvers:20,status:'lineups',lineups:{[a]:makeLineup(a,xa),[b]:makeLineup(b,xb)},innings:0,tossWinner:null,tossChoice:null,batting:null,bowling:null,target:null,score:null,pending:{batting:null,bowling:null},bowler:null,lastBowler:null,history:[],result:null,created:Date.now()};
+}
+function matchLineupError(m,t){
+ const l=m.lineups[t];if(!l||l.xi.length!==11)return 'Select exactly 11 players.';
+ if(new Set(l.xi).size!==11)return 'A player cannot appear twice.';
+ if(l.xi.some(i=>!S.teams[t].squad.some(x=>x.i===i)))return 'Every player must belong to this team.';
+ if(l.xi.filter(i=>P[i].o).length>4)return 'IPL rules allow a maximum of 4 overseas players in the XI.';
+ if(!l.xi.includes(l.captain))return 'Choose a captain from the playing XI.';
+ if(!l.xi.includes(l.keeper))return 'Choose a wicketkeeper from the playing XI.';
+ return '';
+}
+function newInnings(battingTeam,innings,target=null){
+ const m=S.match,bowlingTeam=battingTeam===m.teamA?m.teamB:m.teamA,order=[...m.lineups[battingTeam].xi],fielders=[...m.lineups[bowlingTeam].xi];
+ const battingStats={},bowlingStats={};
+ order.forEach(i=>battingStats[i]={runs:0,balls:0,fours:0,sixes:0,out:false,dismissal:'not out'});
+ fielders.forEach(i=>bowlingStats[i]={balls:0,runs:0,wickets:0,wides:0,noBalls:0});
+ m.innings=innings;m.batting=battingTeam;m.bowling=bowlingTeam;m.target=target;m.bowler=null;m.lastBowler=null;m.pending={batting:null,bowling:null};
+ m.score={runs:0,wickets:0,legalBalls:0,extras:{wides:0,noBalls:0,byes:0,legByes:0},striker:order[0],nonStriker:order[1],nextBatter:2,battingStats,bowlingStats,freeHit:false,commentary:[],fallOfWickets:[]};
+ m.status='live';S.phase='matchLive';
+}
+function matchOverDone(){
+ const m=S.match,sc=m.score;
+ if(m.innings===1){m.firstInningsRuns=sc.runs;m.firstInnings=JSON.parse(JSON.stringify(sc));m.firstInningsBatting=m.batting;m.firstInningsBowling=m.bowling;m.status='break';S.phase='matchBreak';m.pending={batting:null,bowling:null};m.bowler=null;return true;}
+ const first=m.firstInningsRuns||0;m.secondInnings=JSON.parse(JSON.stringify(sc));
+ if(sc.runs>=first+1){m.result={winner:m.batting,margin:`${10-sc.wickets} wicket${10-sc.wickets===1?'':'s'}`,text:`${T[m.batting][0]} won by ${10-sc.wickets} wicket${10-sc.wickets===1?'':'s'}.`};}
+ else if(sc.runs===first){m.result={winner:null,margin:'tie',text:'The match is tied.'};}
+ else{const margin=first-sc.runs;m.result={winner:m.bowling,margin:`${margin} run${margin===1?'':'s'}`,text:`${T[m.bowling][0]} won by ${margin} run${margin===1?'':'s'}.`};}
+ m.status='complete';S.phase='matchComplete';m.pending={batting:null,bowling:null};m.bowler=null;
+ S.matchHistory=Array.isArray(S.matchHistory)?S.matchHistory:[];S.matchHistory.unshift({teamA:m.teamA,teamB:m.teamB,result:m.result,scoreA:m.teamA===m.batting?sc.runs:m.firstInningsRuns,scoreB:m.teamB===m.batting?sc.runs:m.firstInningsRuns,created:m.created});S.matchHistory=S.matchHistory.slice(0,20);
+ return true;
+}
+function matchInningsOver(){const m=S.match,sc=m.score;return sc.wickets>=10||sc.legalBalls>=m.overs*6||(m.innings===2&&sc.runs>(m.firstInningsRuns||0));}
+function simulateDelivery(batter,bowler,shot,delivery,freeHit,rng=Math.random){
+ let wide=.020,noBall=.014,dot=.285,one=.342,two=.112,three=.018,four=.132,six=.058,bye=.012,legBye=.012,wicket=.040;
+
+ const advantage=(battingSkill(batter)-bowlingSkill(bowler))/100;
+ four=clamp(four+advantage*.035,.07,.20);six=clamp(six+advantage*.028,.025,.13);dot=clamp(dot-advantage*.035,.20,.42);wicket=clamp(wicket-advantage*.012,.018,.075);
+ if(shot==='defend'){dot+=.105;one+=.015;four-=.040;six-=.025;wicket-=.018;}
+ if(shot==='attack'){dot-=.105;one-=.025;two+=.015;four+=.065;six+=.050;wicket+=.045;}
+ if(delivery==='yorker'){dot+=.035;four-=.022;six-=.018;wicket+=.020;}
+ if(delivery==='bouncer'){dot+=.015;four-=.010;six+=.012;wicket+=.015;}
+ if(delivery==='spin'){dot+=.035;four-=.012;six-=.008;wicket+=.010;}
+ if(freeHit)wicket=.004;
+ const weights=[['wide',wide],['noBall',noBall],['dot',dot],['one',one],['two',two],['three',three],['four',four],['six',six],['bye',bye],['legBye',legBye],['wicket',wicket]];
+ const total=weights.reduce((n,x)=>n+Math.max(0,x[1]),0);let roll=rng()*total;
+ for(const [name,weight] of weights){roll-=Math.max(0,weight);if(roll<=0){
+  if(name==='wide')return {type:'wide',runs:0,teamRuns:1,legal:false,faced:false,wicket:false,freeHit:!!freeHit};
+  if(name==='noBall'){
+   const hit=rng(),batRuns=hit<.50?0:hit<.72?1:hit<.84?2:hit<.90?3:hit<.98?4:6;
+   return {type:'no-ball',runs:batRuns,teamRuns:1+batRuns,legal:false,faced:true,wicket:false,freeHit:true};
+  }
+  if(name==='bye'||name==='legBye'){const extraRuns=rng()<.12?2:1;return {type:name,runs:0,teamRuns:extraRuns,rotationRuns:extraRuns,legal:true,faced:true,wicket:false,freeHit:false};}
+  if(name==='wicket'){
+   const kinds=freeHit?['Run out']:['Bowled','Caught','LBW','Stumped','Run out'];
+   const kind=kinds[Math.floor(rng()*kinds.length)];
+   return {type:'wicket',runs:0,teamRuns:0,legal:true,faced:true,wicket:true,dismissal:kind,freeHit:false};
+  }
+  const runs=({dot:0,one:1,two:2,three:3,four:4,six:6})[name];
+  return {type:name,runs,teamRuns:runs,legal:true,faced:true,wicket:false,freeHit:false};
+ }}
+ return {type:'dot',runs:0,teamRuns:0,legal:true,faced:true,wicket:false,freeHit:false};
+}
+function addCommentary(m,text){const a=m.score.commentary;a.unshift(text);if(a.length>80)a.length=80;}
+function resolveMatchBall(rng=Math.random){
+ const m=S.match,sc=m?.score;if(!m||m.status!=='live'||m.bowler==null||!m.pending.batting||!m.pending.bowling)return false;
+ const striker=sc.striker,batter=P[striker],bowlerIndex=m.bowler,bowler=P[bowlerIndex];
+ if(!batter||!bowler)return false;
+ const result=simulateDelivery(batter,bowler,m.pending.batting,m.pending.bowling,sc.freeHit,rng);
+ const bs=sc.battingStats[striker],bw=sc.bowlingStats[bowlerIndex];
+ if(result.faced)bs.balls++;
+ if(result.runs){bs.runs+=result.runs;if(result.runs===4)bs.fours++;if(result.runs===6)bs.sixes++;}
+ sc.runs+=result.teamRuns;
+ if(result.type==='wide'){sc.extras.wides++;bw.wides++;bw.runs++;}
+ else if(result.type==='no-ball'){sc.extras.noBalls++;bw.noBalls++;bw.runs+=1+result.runs;}
+ else if(result.type==='bye'){sc.extras.byes+=result.teamRuns;}
+ else if(result.type==='legBye'){sc.extras.legByes+=result.teamRuns;}
+ else{bw.runs+=result.runs;}
+ if(result.legal){sc.legalBalls++;bw.balls++;}
+ if(result.wicket){
+  let dismissed=sc.striker;
+  if(result.dismissal==='Run out'&&rng()<.35)dismissed=sc.nonStriker;
+  sc.wickets++;sc.battingStats[dismissed].out=true;sc.battingStats[dismissed].dismissal=result.dismissal;
+  if(result.dismissal!=='Run out')bw.wickets++;
+  sc.fallOfWickets.push({wicket:sc.wickets,runs:sc.runs,player:dismissed,over:matchOversText(sc.legalBalls)});
+  const incoming=m.lineups[m.batting].xi[sc.nextBatter++];
+  if(dismissed===sc.striker)sc.striker=incoming??null;else sc.nonStriker=incoming??null;
+  addCommentary(m,`${matchOversText(sc.legalBalls)} · WICKET — ${P[dismissed].n} ${result.dismissal.toLowerCase()} (${bowler.n})`);
+ }else if(result.type==='wide')addCommentary(m,`${matchOversText(sc.legalBalls)} · Wide · +1 extra`);
+ else if(result.type==='no-ball')addCommentary(m,`${matchOversText(sc.legalBalls)} · No-ball · +1 extra${result.runs?' + '+result.runs+' off the bat':''} · FREE HIT next`);
+ else if(result.type==='bye')addCommentary(m,`${matchOversText(sc.legalBalls)} · ${result.teamRuns} bye${result.teamRuns===1?'':'s'}`);
+ else if(result.type==='legBye')addCommentary(m,`${matchOversText(sc.legalBalls)} · ${result.teamRuns} leg-bye${result.teamRuns===1?'':'s'}`);
+ else if(result.runs===4)addCommentary(m,`${matchOversText(sc.legalBalls)} · FOUR! ${batter.n}`);
+ else if(result.runs===6)addCommentary(m,`${matchOversText(sc.legalBalls)} · SIX! ${batter.n}`);
+ else addCommentary(m,`${matchOversText(sc.legalBalls)} · ${result.runs} run${result.runs===1?'':'s'} · ${batter.n}`);
+ if((result.rotationRuns??result.runs)%2===1){const old=sc.striker;sc.striker=sc.nonStriker;sc.nonStriker=old;}
+ const hadFreeHit=sc.freeHit;
+ if(result.type==='no-ball')sc.freeHit=true;else if(result.legal)sc.freeHit=false;else sc.freeHit=hadFreeHit;
+ const overFinished=result.legal&&sc.legalBalls%6===0;
+ const currentBowler=m.bowler;
+ if(overFinished){const old=sc.striker;sc.striker=sc.nonStriker;sc.nonStriker=old;m.lastBowler=currentBowler;m.bowler=null;addCommentary(m,`End of over ${sc.legalBalls/6}: ${sc.runs}/${sc.wickets}`);}
+ m.pending={batting:null,bowling:null};
+ if(matchInningsOver()){matchOverDone();return true;}
+ return true;
+}
+function matchScorecard(t,scoreOverride=null,battingOverride=null){
+ const m=S.match,sc=scoreOverride||m.score,batting=battingOverride===null?t===m.batting:battingOverride,xi=m.lineups[t].xi;
+ if(batting&&sc){const fow=(sc.fallOfWickets||[]).map(x=>`${x.wicket}-${x.runs} (${P[x.player]?.n||'Batter'}, ${x.over})`).join(', ');return `<div class="match-scoretable"><table><thead><tr><th>Batter</th><th>R</th><th>B</th><th>4s</th><th>6s</th><th>SR</th></tr></thead><tbody>${xi.map(i=>{const x=sc.battingStats[i],sr=x.balls?(x.runs/x.balls*100).toFixed(1):'—';return `<tr><td>${esc(P[i].n)}<br><small>${esc(x.dismissal)}</small></td><td>${x.runs}</td><td>${x.balls}</td><td>${x.fours}</td><td>${x.sixes}</td><td>${sr}</td></tr>`}).join('')}</tbody></table></div><p class="match-small">Extras: ${sc.extras.wides+sc.extras.noBalls+sc.extras.byes+sc.extras.legByes} (WD ${sc.extras.wides}, NB ${sc.extras.noBalls}, B ${sc.extras.byes}, LB ${sc.extras.legByes}) · Total ${sc.runs}/${sc.wickets} (${matchOversText(sc.legalBalls)} ov)</p>${fow?`<p class="match-small">Fall of wickets: ${esc(fow)}</p>`:''}`;}
+ if(!batting&&sc){return `<div class="match-scoretable"><table><thead><tr><th>Bowler</th><th>O</th><th>R</th><th>W</th><th>WD</th><th>NB</th><th>Econ</th></tr></thead><tbody>${xi.map(i=>{const x=sc.bowlingStats[i],ov=matchOversText(x.balls);return `<tr><td>${esc(P[i].n)}</td><td>${ov}</td><td>${x.runs}</td><td>${x.wickets}</td><td>${x.wides}</td><td>${x.noBalls}</td><td>${x.balls?(x.runs/(x.balls/6)).toFixed(2):'—'}</td></tr>`}).join('')}</tbody></table></div>`;}
+ return '';
+}
+function matchScreen(){
+ if(S.phase==='matchHub'){
+  const humans=humanTeams(),selected=S.matchPick||[];
+  const eligible=t=>(S.teams?.[t]?.squad?.length||0)>=11&&S.teams[t].squad.filter(x=>!P[x.i].o).length>=7;
+  return `<h2>Match Centre</h2><p>Only teams assigned to human participants are eligible. Select two teams with 11 players, including at least 7 domestic players for the four-overseas IPL limit.</p><p class="match-small">Gameplay ratings are simulated from the app's auction values and player roles; they are not official real-world performance statistics.</p><section class="match-card"><b>Match length</b><div class="row"><select id="match-overs" aria-label="Overs per innings" ${boss()?'':'disabled'}><option value="5" ${(+S.matchOvers===5?'selected':'')}>5 overs · Quick match</option><option value="10" ${(+S.matchOvers===10?'selected':'')}>10 overs · Short match</option><option value="20" ${(+S.matchOvers===20?'selected':'')}>20 overs · Full T20</option></select></div><small>Bowling limits and Powerplay length adjust to the selected format.</small></section><div class="grid">${humans.map(t=>{const q=S.teams?.[t],count=q?.squad?.length||0,sel=selected.includes(t),squadOk=eligible(t),online=matchOwnerAvailable(t),ok=squadOk&&online,who=NET.role==='solo'?'You':(owner(t)?.n||'Human owner');return `<button class="tag" style="--c:${T[t][1]}" data-a="matchPickTeam" data-v="${t}" ${!ok?'disabled':''}><b class="big">${esc(T[t][0])}</b><br>${sel?'✓ Selected · ':''}${esc(who)}<br>${count}/25 players${!online?' · owner offline':!squadOk?' · XI not eligible yet':''}</button>`}).join('')}</div><p class="match-status">${selected.length===2?`Ready to create ${T[selected[0]][0]} vs ${T[selected[1]][0]} · ${S.matchOvers||20} overs.`:`Choose exactly two teams (${selected.length}/2 selected).`}</p><div class="row">${btn('createMatch',`Create ${S.matchOvers||20}-over match`,'','go')}${btn('backToAuction','Back to auction results')}</div>${(S.matchHistory||[]).length?`<h3>Recent matches</h3>${S.matchHistory.slice(0,8).map(x=>`<p>${T[x.teamA][0]} vs ${T[x.teamB][0]} — ${esc(x.result?.text||'Completed')}</p>`).join('')}`:''}`;
+ }
+ const m=S.match;if(!m)return '<p>No match has been created yet.</p>';
+ const a=m.teamA,b=m.teamB;
+ if(S.phase==='matchLineups'){
+  const card=t=>{const l=m.lineups[t],editable=controlsMatchTeam(t,cid)&&!l.ready,overseas=l.xi.filter(i=>P[i].o).length,err=matchLineupError(m,t),bench=S.teams[t].squad.filter(x=>!l.xi.includes(x.i));return `<section class="match-card"><h3>${esc(T[t][0])} · Playing XI</h3><p class="match-small">${l.xi.length}/11 selected · ${overseas}/4 overseas · ${l.ready?'Line-up locked':'Owner: '+esc(NET.role==='solo'?'You':owner(t)?.n||'participant')}</p><div>${l.xi.map((i,pos)=>`<div class="match-line"><span class="match-chip">${pos+1}</span><span class="match-name"><b>${esc(P[i].n)}</b><br><small>${RN[P[i].r]}${P[i].o?' · Overseas':''}${i===l.captain?' · Captain':''}${i===l.keeper?' · Wicketkeeper':''}</small></span>${editable?`<span class="match-tools">${btn('matchMove','↑',t+':up:'+pos)}${btn('matchMove','↓',t+':down:'+pos)}${btn('matchRemove','Remove',t+':'+i)}${btn('matchCaptain','Captain',t+':'+i,l.captain===i?'on':'')}${btn('matchKeeper','Keeper',t+':'+i,l.keeper===i?'on':'')}</span>`:''}</div>`).join('')}</div>${editable?`<details class="match-bench"><summary>Available squad members (${bench.length})</summary>${bench.map(x=>`<div class="match-line"><span class="match-name">${esc(P[x.i].n)} · ${RN[P[x.i].r]}${P[x.i].o?' · Overseas':''}</span>${btn('matchAdd','Add to XI',t+':'+x.i)}</div>`).join('')||'<p>No players left on the bench.</p>'}</details><div class="row">${btn('matchReady','Confirm playing XI',t,'go')}</div><p class="match-small">${err?esc(err):'Check the batting order, captain and wicketkeeper before confirming.'}</p>`:`<p class="match-status">${l.ready?'Confirmed':'Waiting for team owner to confirm this XI.'}</p>`}</section>`;};
+  const bothReady=[a,b].every(t=>m.lineups[t].ready);return `<h2>Set the playing XI</h2><p>Use ↑ and ↓ to set each batting order. Bowling order is chosen over by over, with the T20 bowler limit enforced.</p>${card(a)}${card(b)}<p class="match-status">A valid IPL-style XI has 11 players and no more than 4 overseas players. Both owners must confirm before the toss.</p>${bothReady&&boss()?btn('matchToss','Conduct the toss','','go'):''}${boss()?btn('matchAbort','Cancel match'):''}`;
+ }
+ if(S.phase==='matchToss'){
+  const winner=m.tossWinner,canChoose=controlsMatchTeam(winner,cid);
+  return `<h2>The toss</h2><div class="match-top"><div><b>${esc(T[a][0])}</b></div><div class="match-vs">VS</div><div><b>${esc(T[b][0])}</b></div></div><div class="match-status"><b>${esc(T[winner][0])}</b> won the toss.${m.tossChoice?' Decision: '+(m.tossChoice==='bat'?'bat first':'field first'):''}</div>${m.tossChoice?'<p>Preparing the first innings…</p>':canChoose?`<p>Your captain chooses:</p><div class="row">${btn('matchTossChoice','Bat first','bat','go')}${btn('matchTossChoice','Field first','field')}</div>`:`<p>Waiting for ${esc(owner(winner)?.n||'the captain')} to choose bat or field.</p>`}${boss()?btn('matchAbort','Cancel match'):''}`;
+ }
+ if(S.phase==='matchBreak'){
+  return `<h2>Innings break</h2><div class="match-status"><b>${esc(T[m.batting][0])}</b> finished on ${m.firstInningsRuns}/${m.score.wickets} (${matchOversText(m.score.legalBalls)} overs). Target: <b>${m.firstInningsRuns+1}</b>.</div><h3>${esc(T[m.batting][0])} batting scorecard</h3>${matchScorecard(m.batting)}<h3>${esc(T[m.bowling][0])} bowling figures</h3>${matchScorecard(m.bowling)}${boss()?btn('matchStartChase','Start second innings','', 'go'):'<p>Waiting for the host to start the chase.</p>'}`;
+ }
+ if(S.phase==='matchLive'){
+  const sc=m.score,batTeam=m.batting,bowlTeam=m.bowling,batOwn=controlsMatchTeam(batTeam,cid),bowlOwn=controlsMatchTeam(bowlTeam,cid),current= m.bowler==null?null:P[m.bowler],striker=sc.striker==null?null:P[sc.striker],non=sc.nonStriker==null?null:P[sc.nonStriker],powerplay=matchPowerplayOvers(m.overs),over=Math.floor(sc.legalBalls/6),rr=sc.legalBalls?((sc.runs/(sc.legalBalls/6))).toFixed(2):'0.00',need=m.innings===2?Math.max(0,(m.target||0)-sc.runs):null,ballsLeft=m.overs*6-sc.legalBalls,required=need!==null&&ballsLeft>0?(need/(ballsLeft/6)).toFixed(2):'—';
+  const bowlerChoices=m.lineups[bowlTeam].xi.filter(i=>{const st=sc.bowlingStats[i];return st.balls/6<matchBowlerLimit(m.overs)&&i!==m.lastBowler;});
+  const shotButtons=batOwn?`<p><b>${esc(T[batTeam][0])} batting decision</b></p><div class="match-actions">${btn('matchShot','Defend','defend')}${btn('matchShot','Balanced','balanced','go')}${btn('matchShot','Attack','attack')}</div>`:`<p class="match-small">Waiting for ${esc(owner(batTeam)?.n||T[batTeam][0]+' captain')} to choose a shot.</p>`;
+  const bowlButtons=bowlOwn?`<p><b>${esc(T[bowlTeam][0])} bowling decision</b></p><div class="match-actions">${btn('matchDelivery','Stock','stock','go')}${btn('matchDelivery','Yorker','yorker')}${btn('matchDelivery','Bouncer','bouncer')}${btn('matchDelivery','Spin','spin')}</div>`:`<p class="match-small">Waiting for ${esc(owner(bowlTeam)?.n||T[bowlTeam][0]+' captain')} to choose a delivery.</p>`;
+  let controls='';
+  if(!current){controls= `<section class="match-card"><h3>${esc(T[bowlTeam][0])}: choose the next bowler</h3><p class="match-small">Maximum ${matchBowlerLimit(m.overs)} overs per bowler. The previous over's bowler cannot bowl this over.</p>${bowlOwn?bowlerChoices.map(i=>{const st=sc.bowlingStats[i];return `<div class="match-line"><span class="match-name">${esc(P[i].n)} · ${RN[P[i].r]} · ${matchOversText(st.balls)} overs · ${bowlingSkill(P[i])} bowl rating</span>${btn('matchBowler','Bowl this over',i,'go')}</div>`}).join(''):'<p>Waiting for the bowling captain to select a bowler.</p>'}${bowlerChoices.length?'':`<p class="match-status">No eligible bowler remains. Check the XI / bowling limits.</p>`}</section>`;}
+  else{controls=`<section class="match-card"><h3>Ball ${matchOversText(sc.legalBalls)} · ${esc(striker?.n||'—')} on strike</h3><p>${esc(non?.n||'—')} at non-striker's end · Bowler: <b>${esc(current.n)}</b> (${matchOversText(sc.bowlingStats[m.bowler].balls)} overs)</p>${sc.freeHit?'<p class="match-status"><b>FREE HIT</b> — no dismissal except run out.</p>':''}<div class="match-status">${m.pending.batting?'Batting: '+m.pending.batting:'Batting choice pending'} · ${m.pending.bowling?'Bowling: '+m.pending.bowling:'Bowling choice pending'}</div>${!m.pending.batting?shotButtons:'<p class="match-small">Batting choice submitted. Waiting for bowling.</p>'}${!m.pending.bowling?bowlButtons:'<p class="match-small">Bowling choice submitted. Waiting for batting.</p>'}</section>`;}
+  return `<h2>${m.innings===1?'First':'Second'} innings</h2><div class="match-top"><div><b>${esc(T[batTeam][0])}</b><div class="match-score">${sc.runs}/${sc.wickets}</div><div class="match-small">${matchOversText(sc.legalBalls)} / ${m.overs} ov</div></div><div class="match-vs">VS</div><div><b>${esc(T[bowlTeam][0])}</b><div class="match-score">${m.innings===2?m.firstInningsRuns+' target':'Bowling'}</div><div class="match-small">RR ${rr}</div></div></div><p class="match-small">${over<powerplay?'Powerplay · max 2 fielders outside · ':'Middle / death overs · max 5 outside · '}${over<powerplay?`${powerplay-over} Powerplay overs remaining`:''}${need!==null?` · Need ${need} from ${ballsLeft} balls · Required RR ${required}`:''}</p>${controls}<section class="match-card"><h3>Live commentary</h3><div class="match-commentary">${sc.commentary.slice(0,18).map(x=>`<div>${esc(x)}</div>`).join('')||'First ball yet to be bowled.'}</div></section><details class="match-card"><summary>Scorecard</summary><h3>${esc(T[batTeam][0])} batting</h3>${matchScorecard(batTeam)}<h3>${esc(T[bowlTeam][0])} bowling</h3>${matchScorecard(bowlTeam)}</details>${boss()?btn('matchAbort','End match'):''}`;
+ }
+ if(S.phase==='matchComplete'){
+  const second=m.secondInnings||m.score,first=m.firstInnings,firstTeam=m.firstInningsBatting,secondTeam=m.batting;
+  return `<h2>Match complete</h2><div class="match-status"><h3>${esc(m.result?.text||'Match finished')}</h3></div><div class="match-top"><div><b>${esc(T[firstTeam][0])}</b><div class="match-score">${m.firstInningsRuns}</div></div><div class="match-vs">VS</div><div><b>${esc(T[secondTeam][0])}</b><div class="match-score">${second.runs}/${second.wickets}</div><div class="match-small">${matchOversText(second.legalBalls)} overs</div></div></div><details class="match-card" open><summary>Full scorecard</summary><h3>1st innings · ${esc(T[firstTeam][0])}</h3>${matchScorecard(firstTeam,first,true)}<h3>${esc(T[m.firstInningsBowling][0])} bowling</h3>${matchScorecard(m.firstInningsBowling,first,false)}<h3>2nd innings · ${esc(T[secondTeam][0])}</h3>${matchScorecard(secondTeam,second,true)}<h3>${esc(T[m.bowling][0])} bowling</h3>${matchScorecard(m.bowling,second,false)}</details><div class="row">${btn('matchHub','Back to Match Centre','','go')}${btn('matchRematch','Rematch')}</div>`;
+ }
+ return `<h2>Match Centre</h2><p>Match status: ${esc(m.status)}</p>${boss()?btn('matchHub','Back to Match Centre'):''}`;
+}
+const cid=sessionStorage.pu||(sessionStorage.pu=Math.random().toString(36).slice(2,9));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+let NET={role:null},peer,link,note='',guestName='',retryTimer=null,replyTimer=null,heartbeatTimer=null,heartbeatConn=null,retryCount=0,guestSynced=false,reconnectStopped=false,lastPong=0;const conns=new Map();
+const mine=()=>NET.role=='solo'?S.humans:[S.members[cid]?.t].filter(t=>t!=null);
+const keeper=who=>NET.role=='solo'?S.humans.find(t=>!S.ready[t]):S.members[who]?.t;
+const owner=t=>Object.values(S.members).find(m=>m.t===t);
+const boss=()=>NET.role!='guest';
+function send(){if(NET.role=='host')conns.forEach((_,c)=>{if(c.open)try{c.send({S:{...S,val:null}})}catch{}})}
+const btn=(a,l,v='',c='')=>`<button class="${c}" data-a="${a}" data-v="${v}">${l}</button>`;
+function tradePanel(){
+ if(!S.teams||!['auction','done'].includes(S.phase))return '';
+ const ours=mine().filter(t=>Number.isInteger(t)&&S.teams[t]);
+ const theirs=T.map((_,t)=>t).filter(t=>!ours.includes(t)&&(NET.role==='solo'?S.humans.includes(t):!!owner(t)));
+ if(!ours.length||!theirs.length)return '';
+ const from=ours.includes(+tradeForm.from)?+tradeForm.from:ours[0];
+ const to=theirs.includes(+tradeForm.to)?+tradeForm.to:theirs[0];
+ const giveList=S.teams[from].squad,getList=S.teams[to].squad;
+ if(!giveList.length||!getList.length)return `<details class="trade-panel" ${tradeForm.open?'open':''}><summary>Trade centre</summary><p>Both teams need at least one player before they can trade.</p></details>`;
+ const give=giveList.some(x=>x.i===+tradeForm.give)?+tradeForm.give:giveList[0].i;
+ const get=getList.some(x=>x.i===+tradeForm.get)?+tradeForm.get:getList[0].i;
+ tradeForm={...tradeForm,from,to,give,get};
+ const teamOptions=(list,selected)=>list.map(t=>`<option value="${t}" ${t===selected?'selected':''}>${T[t][0]}</option>`).join('');
+ const playerOptions=(list,selected)=>list.map(x=>`<option value="${x.i}" ${x.i===selected?'selected':''}>${esc(P[x.i].n)} · ${cr(x.v)}</option>`).join('');
+ const related=(S.tradeOffers||[]).filter(o=>ours.includes(o.from)||ours.includes(o.to)).slice(0,8);
+ const offers=related.map(o=>{
+  const incoming=ours.includes(o.to),pending=o.status==='pending';
+  const action=pending&&incoming?`<div class="row">${btn('respondTrade','Accept',o.id+':1','go')}${btn('respondTrade','Reject',o.id+':0')}</div>`:'';
+  const state=pending?(incoming?'Waiting for your decision':'Waiting for '+T[o.to][0]):`<b>${o.status==='accepted'?'Accepted':o.status==='rejected'?'Rejected':'Expired'}</b>`;
+  return `<div class="trade-offer"><b>${T[o.from][0]} ↔ ${T[o.to][0]}</b><br>${esc(P[o.give]?.n||'Player')} for ${esc(P[o.get]?.n||'Player')}${o.cash?` + ${cr(o.cash)} cash from ${T[o.from][0]}`:''}<br><small>${state}</small>${action}</div>`;
+ }).join('');
+ return `<details class="trade-panel" ${tradeForm.open?'open':''}><summary>Trade centre · players + in-game purse</summary><p class="eyebrow">Propose a player swap</p><div class="trade-grid">
+ <div class="trade-field"><label for="trade-from">Your team</label><select id="trade-from">${teamOptions(ours,from)}</select></div>
+ <div class="trade-field"><label for="trade-to">Trade with</label><select id="trade-to">${teamOptions(theirs,to)}</select></div>
+ <div class="trade-field"><label for="trade-give">You give</label><select id="trade-give">${playerOptions(giveList,give)}</select></div>
+ <div class="trade-field"><label for="trade-get">You receive</label><select id="trade-get">${playerOptions(getList,get)}</select></div>
+ <div class="trade-field"><label for="trade-cash">Cash you add (₹ Cr)</label><input id="trade-cash" type="number" min="0" max="125" step="0.1" value="${esc(String(tradeForm.cash??'0'))}"></div>
+ <div class="trade-field trade-actions"><label>Trade rules</label><small>Both teams must approve by accepting. The cash amount moves from your team's purse to theirs.</small>${btn('trade','Send trade offer','','go')}</div>
+ </div>${offers?`<h3>Trade offers</h3>${offers}`:'<p>No trade offers yet.</p>'}</details>`;
+}
+
+function render(){
+ const oldTrade=document.querySelector?.('.trade-panel');if(oldTrade)tradeForm.open=oldTrade.open;
+ const old=document.getElementById('msg'),typed=old?.value||'',focus=old&&document.activeElement==old;
+ let h=appHeader();
+ if(!NET.role){
+  if(appTab==='settings')h+=settingsPanel();
+  else h+=landingPanel();
+ }else{
+  const multi=NET.role!=='solo';
+  h+=`<div class="row">${multi?`<b class="big" style="font-size:1.8rem">Room ${esc(NET.code)}</b>${btn('copy','Copy invite link')}<span>${Object.values(S.members).map(m=>esc(m.n)+(m.t!=null?' ('+T[m.t][0]+')':'')+(m.on?'':' offline')).join(', ')}</span>`:''}${btn('home','Leave')}${NET.role==='guest'&&reconnectStopped?btn('reconnect','Reconnect','', 'go'):''}${btn('sound','Sound '+(sound?'on':'off'))}${boss()&&S.phase!='setup'?btn('reset','New game'):''}</div><p><b>${esc(note)}</b></p>`;
+  if(appTab==='teams')h+=teamsPanel();
+  else if(appTab==='season')h+=seasonPanel();
+  else if(appTab==='matches')h+=matchesPanel();
+  else if(appTab==='settings')h+=settingsPanel();
+  else{
+if(S.phase=='setup'){h+=`<h2>${multi?'Choose your city':'Pick the teams people will control'}</h2><div class="grid">${T.map((c,t)=>tag(t,`<b class="big" style="font-size:1.8rem">${c[0]}</b><br>${multi?(owner(t)?'✔ '+esc(owner(t).n):'Computer'):S.humans.includes(t)?'✔ You control this team':'Computer'}`,`data-a="team" data-v="${t}"`)).join('')}</div>`;
+ if(boss()){const opt=(a,list,cur)=>list.map(([v,l])=>btn(a,l,v,cur==v?'on':'')).join('');
+ h+=`<div class="row">Rules ${opt('mode',[['mini','2026 mini auction'],['mega','Mega auction with RTM']],S.mode)}</div><div class="row">Computer bidders ${opt('diff',[[.65,'Easy'],[1,'Balanced'],[1.25,'Challenging']],S.diff)}</div><div class="row">Clock ${opt('len',[[8,'Fast'],[12,'Normal'],[20,'Relaxed']],S.len)}</div>${btn('retain','Choose retentions','','go')}`}else h+='<p>Waiting for the host to start.</p>'}
+if(S.phase=='keep'){const t=keeper(cid),done=t==null||S.ready[t];
+ if(done)h+=`<h2>Waiting for retentions</h2><p>${S.humans.filter(x=>!S.ready[x]).map(x=>T[x][0]).join(', ')} still choosing.</p>${boss()?btn('force','Start without waiting'):''}`;
+ else{const ids=S.keep[t],c=cost(t,ids).reduce((a,x)=>a+x.v,0),e=keepError(ids);
+ h+=`<h2>${T[t][0]}: retain your players</h2><p>${S.mode=='mini'?'Keep as many as you can afford at their 2026 price.':'Keep up to 6 (5 capped, 2 uncapped) at fixed prices.'}</p><div class="grid">${P.filter(p=>p.t==t).map(p=>tag(t,`<b>${ids.includes(p.i)?'✔ ':''}${p.n}</b><br>${RN[p.r]}${p.o?', overseas':''}<br>${cr(p.p)}`,`data-a="keep" data-v="${p.i}"`)).join('')}</div><div class="row"><b>${ids.length} retained, ${cr(c)}, ${cr(125-c)} left</b> ${e}<button class="go" data-a="confirm" ${e?'disabled':''}>Confirm retentions</button></div>`}}
+if(S.phase=='auction'){const p=P[S.queue[S.lot]],a=next(),my=mine();
+ h+=`<div class="row"><b>Lot ${S.lot+1} of ${S.queue.length}</b>${boss()?btn('pause',S.paused?'Start the clock':'Pause','',S.paused?'go':''):S.paused?'Paused by host':''}</div>
+ <section class="lot"><div class="lot-player"><span class="eyebrow">Player on the block</span><h1>${esc(p.n)}</h1><b>${RN[p.r]}, ${p.o?'overseas':'Indian'} · rating ${rating(p)}</b><br><small>2025–26 side: ${T[p.t][0]} · Base ${cr(base(p))}</small></div><div class="lot-current"><span class="eyebrow">Current bid</span><div class="big price">${cr(S.bid)}</div><b>${S.lead==null?'Waiting for a first bid':T[S.lead][0]+' leads'}</b><div class="big">${S.lead==null?'':S.clock<=2?'Going twice':S.clock<=4?'Going once':''}</div></div><div class="clock" style="width:${S.clock/S.len*100}%"></div></section>`;
+ if(S.rtm!=null)h+=my.includes(S.rtm)||boss()?`<div class="row"><b>${T[S.rtm][0]}: match ${cr(S.bid)} to keep ${p.n}?</b>${btn('rtm','Use right to match',1,'go')}${btn('rtm','Let him go',0)}</div>`:`<p>${T[S.rtm][0]} is deciding on right to match.</p>`;
+ else h+=`<div class="row" style="justify-content:center;margin-top:28px">${my.map(t=>`<button class="paddle" style="--c:${T[t][1]}" data-a="bid" data-v="${t}:${a}" ${t!=S.lead&&can(t,p,a)?'':'disabled'}>${T[t][0]}<br>${cr(a)}</button>`).join('')}</div>`;
+ h+=`<p>${S.log.slice(0,3).map(l=>`${P[l.i].n}: ${l.w==null?'unsold':'sold to '+T[l.w][0]+' for '+cr(l.v)}`).join(' | ')}</p>`}
+if(S.phase=='done'){const sold=S.log.filter(l=>l.w!=null),top=[...sold].sort((a,b)=>b.v-a.v)[0],deal=[...sold].sort((a,b)=>rating(P[b.i])/b.v-rating(P[a.i])/a.v)[0];
+ h+=`<h2>Final table</h2><table>${T.map((_,t)=>t).sort((a,b)=>power(S.teams[b])-power(S.teams[a])).map((t,k)=>`<tr><td>${k+1}. ${T[t][0]} ${owner(t)?esc(owner(t).n):''}</td><td>Best XI ${power(S.teams[t])}, ${cr(S.teams[t].purse)} unspent</td></tr>`).join('')}</table>${top?`<p>Biggest buy: ${P[top.i].n}, ${cr(top.v)}. Best bargain: ${P[deal.i].n}, ${cr(deal.v)}.</p>`:''}${btn('csv','Download squads (CSV)','','go')}${humanTeams().length>=2?btn('matchHub','Open Match Centre','','go'):''}`}
+if(S.teams&&['auction','done'].includes(S.phase))h+=`<h3>Purses (tap a city to see its squad)</h3><div class="grid">${S.teams.map((q,t)=>tag(t,`<b>${T[t][0]}</b> ${cr(q.purse)}<br>${q.squad.length}/25${S.mode=='mega'?', RTM '+q.rtm:''}`,`data-a="view" data-v="${t}"`)).join('')}</div>${view!=null?squad(view):''}`;
+if(S.teams&&['auction','done'].includes(S.phase))h+=tradePanel();
+if(S.phase.startsWith('match')){h+=matchScreen();if(S.phase==='matchHub'||S.phase==='matchComplete')h+=adSlot('matches')}
+
+   if(multi)h+=`<h3>Table talk</h3><div class="chat">${[...S.chat].reverse().map(c=>`<div><b>${esc(c.n)}:</b> ${esc(c.m)}</div>`).join('')}</div><div class="row"><input id="msg" maxlength="120" placeholder="Say something">${btn('say','Send')}${['🔥','😂','💸','👏'].map(e=>btn('chat',e,e)).join('')}</div>`;
+  }
+ }
+ h+=appNav();
+ h+=`<footer class="footer">Feedback: <a href="https://www.instagram.com/PaddleUpAuctionOfficial/" target="_blank" rel="noopener noreferrer">@PaddleUpAuctionOfficial</a> · <a href="./privacy.html">Privacy</a></footer>`;
+ const previousAdNodes=new Map([...$.querySelectorAll('.ad-slot[data-ad-placement]')].map(node=>[node.dataset.adPlacement,node]));
+ $.innerHTML=h;
+ $.querySelectorAll('.ad-slot[data-ad-placement]').forEach(node=>{const oldNode=previousAdNodes.get(node.dataset.adPlacement);if(oldNode&&oldNode.querySelector('ins.adsbygoogle[data-paddle-requested="true"]'))node.replaceWith(oldNode)});
+ const box=document.getElementById('msg');if(box){box.value=typed;if(focus)box.focus()}
+ if(boss()&&NET.role){save();send()}
+ initAds();
+}
+const act={
+team:(v,who)=>{if(S.phase!='setup')return;v=+v;if(NET.role=='solo'){S.humans=S.humans.includes(v)?S.humans.filter(x=>x!=v):[...S.humans,v];return}const m=S.members[who],o=owner(v);if(!o||o==m)m.t=m.t===v?null:v},
+mode:v=>{S.mode=v;S.keep=T.map(()=>[])},diff:v=>S.diff=+v,len:v=>S.len=+v,
+retain:()=>{if(NET.role=='host')S.humans=Object.values(S.members).map(m=>m.t).filter(t=>t!=null);if(!S.humans.length){note='Pick at least one team first';return}note='';S.ready={};S.phase='keep'},
+keep:(v,who)=>{const t=keeper(who),i=+v;if(S.phase!='keep'||t==null||S.ready[t]||P[i]?.t!==t)return;const k=S.keep[t],j=k.indexOf(i);j<0?k.push(i):k.splice(j,1)},
+confirm:(v,who)=>{const t=keeper(who);if(S.phase!='keep'||t==null||keepError(S.keep[t]))return;S.ready[t]=true;if(S.humans.every(x=>S.ready[x]))start()},
+force:()=>{if(S.phase!='keep')return;S.humans.forEach(t=>{if(!S.ready[t])S.keep[t]=botKeep(t)});start()},
+bid:(v,who)=>{const[t,a]=String(v).split(':').map(Number);if(S.phase!='auction'||a!=next()||!(NET.role=='solo'?S.humans.includes(t):S.members[who]?.t===t))return;if(bid(t))S.paused=false},
+rtm:(v,who)=>{if(S.phase=='auction'&&S.rtm!=null&&(who==cid||S.members[who]?.t===S.rtm))hammer(v=='1')},
+chat:(v,who)=>{const m=S.members[who];if(m&&String(v).trim())S.chat=[...S.chat,{n:m.n,m:String(v).slice(0,120)}].slice(-30)},
+ trade:(v,who)=>{
+  if(!['auction','done'].includes(S.phase))return;
+  const [from,to,give,get,cashText]=String(v).split('|');
+  const a=Number(from),b=Number(to),gi=Number(give),ge=Number(get),cash=Number(cashText||0);
+  const source=NET.role==='solo'?who===cid&&S.humans.includes(a):S.members[who]?.t===a;
+  const target=NET.role==='solo'?S.humans.includes(b):!!owner(b);
+  if(!source||!target||a===b||!Number.isInteger(a)||!Number.isInteger(b)||!Number.isFinite(cash)||cash<0||cash>125)return;
+  const qa=S.teams[a],qb=S.teams[b],pa=qa?.squad.find(x=>x.i===gi),pb=qb?.squad.find(x=>x.i===ge);
+  if(!pa||!pb||qa.purse-cash<.3*Math.max(0,11-qa.squad.length)-.001||qb.purse+cash>125.001)return;
+  const newA=qa.squad.length,newB=qb.squad.length;
+  const overseasA=qa.squad.filter(x=>P[x.i].o).length-(P[gi].o?1:0)+(P[ge].o?1:0);
+  const overseasB=qb.squad.filter(x=>P[x.i].o).length-(P[ge].o?1:0)+(P[gi].o?1:0);
+  if(overseasA>8||overseasB>8||newA>25||newB>25)return;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  S.tradeOffers=S.tradeOffers||[];S.tradeOffers.unshift({id,from:a,to:b,give:gi,get:ge,cash:rnd(cash),status:'pending',by:who,created:Date.now()});S.tradeOffers=S.tradeOffers.slice(0,30);
+ },
+ respondTrade:(v,who)=>{
+  const [id,decision]=String(v).split(':');const offer=(S.tradeOffers||[]).find(o=>o.id===id&&o.status==='pending');
+  if(!offer)return;
+  const allowed=NET.role==='solo'?who===cid&&S.humans.includes(offer.to):S.members[who]?.t===offer.to;
+  if(!allowed)return;
+  if(decision!=='1'){offer.status='rejected';offer.respondedBy=who;return}
+  const qa=S.teams[offer.from],qb=S.teams[offer.to],ia=qa?.squad.findIndex(x=>x.i===offer.give),ib=qb?.squad.findIndex(x=>x.i===offer.get);
+  if(!qa||!qb||ia<0||ib<0||qa.purse<offer.cash||qb.purse+offer.cash>125.001){offer.status='expired';offer.respondedBy=who;return}
+  const overseasA=qa.squad.filter(x=>P[x.i].o).length-(P[offer.give].o?1:0)+(P[offer.get].o?1:0);
+  const overseasB=qb.squad.filter(x=>P[x.i].o).length-(P[offer.get].o?1:0)+(P[offer.give].o?1:0);
+  if(overseasA>8||overseasB>8||qa.purse-offer.cash<.3*Math.max(0,11-qa.squad.length)-.001){offer.status='expired';offer.respondedBy=who;return}
+  const give=qa.squad[ia],get=qb.squad[ib];qa.squad[ia]={...get,how:'Trade'};qb.squad[ib]={...give,how:'Trade'};
+  qa.purse=rnd(qa.purse-offer.cash);qb.purse=rnd(qb.purse+offer.cash);offer.status='accepted';offer.respondedBy=who;
+ },
+ matchHub:()=>{if(S.phase!=='done'&&S.phase!=='matchComplete')return;S.matchPick=[];S.phase='matchHub';appTab='home';note='';},
+ matchPickTeam:(v,who)=>{if(S.phase!=='matchHub'||!boss())return;const t=+v;if(!humanTeams().includes(t)||!matchOwnerAvailable(t)||!S.teams?.[t]||S.teams[t].squad.length<11)return;const pick=S.matchPick||[],at=pick.indexOf(t);if(at>=0)pick.splice(at,1);else if(pick.length<2)pick.push(t);S.matchPick=pick;},
+ createMatch:(v,who)=>{if(S.phase!=='matchHub'||!boss())return;const pick=S.matchPick||[];if(pick.length!==2||pick[0]===pick[1]){note='Select exactly two human-owned teams.';return;}if(pick.some(t=>!humanTeams().includes(t)||!matchOwnerAvailable(t)||!S.teams?.[t]||S.teams[t].squad.length<11||S.teams[t].squad.filter(x=>!P[x.i].o).length<7)){note='Both team owners must be online, and each team needs 11 players including at least 7 domestic players.';return;}if(S.match?.status==='complete'){S.matchHistory=S.matchHistory||[];}S.match=createMatchState(pick[0],pick[1]);S.phase='matchLineups';note='Each team owner: check your XI and batting order, then confirm.';},
+ matchAdd:(v,who)=>{if(S.phase!=='matchLineups')return;const [ts,is]=String(v).split(':');const t=+ts,i=+is,l=S.match?.lineups?.[t];if(!l||!controlsMatchTeam(t,who)||l.ready||l.xi.length>=11||!S.teams[t].squad.some(x=>x.i===i)||l.xi.includes(i))return;if(P[i].o&&l.xi.filter(x=>P[x].o).length>=4)return;l.xi.push(i);if(l.captain==null)l.captain=i;if(l.keeper==null)l.keeper=i;},
+ matchRemove:(v,who)=>{if(S.phase!=='matchLineups')return;const [ts,is]=String(v).split(':');const t=+ts,i=+is,l=S.match?.lineups?.[t];if(!l||!controlsMatchTeam(t,who)||l.ready||!l.xi.includes(i))return;l.xi=l.xi.filter(x=>x!==i);if(l.captain===i)l.captain=l.xi[0]??null;if(l.keeper===i)l.keeper=l.xi.find(x=>P[x].r==='W')??l.xi[0]??null;},
+ matchMove:(v,who)=>{if(S.phase!=='matchLineups')return;const [ts,dir,posText]=String(v).split(':');const t=+ts,pos=+posText,l=S.match?.lineups?.[t];if(!l||!controlsMatchTeam(t,who)||l.ready)return;const nextPos=dir==='up'?pos-1:pos+1;if(pos<0||pos>=l.xi.length||nextPos<0||nextPos>=l.xi.length)return;[l.xi[pos],l.xi[nextPos]]=[l.xi[nextPos],l.xi[pos]];},
+ matchCaptain:(v,who)=>{const [ts,is]=String(v).split(':');const t=+ts,i=+is,l=S.match?.lineups?.[t];if(S.phase==='matchLineups'&&l&&controlsMatchTeam(t,who)&&!l.ready&&l.xi.includes(i))l.captain=i;},
+ matchKeeper:(v,who)=>{const [ts,is]=String(v).split(':');const t=+ts,i=+is,l=S.match?.lineups?.[t];if(S.phase==='matchLineups'&&l&&controlsMatchTeam(t,who)&&!l.ready&&l.xi.includes(i))l.keeper=i;},
+ matchReady:(v,who)=>{const t=+v,l=S.match?.lineups?.[t];if(S.phase!=='matchLineups'||!l||!controlsMatchTeam(t,who)||matchLineupError(S.match,t))return;l.ready=true;if([S.match.teamA,S.match.teamB].every(x=>S.match.lineups[x].ready))note='Both XIs confirmed. Host can conduct the toss.';},
+ matchToss:()=>{const m=S.match;if(S.phase!=='matchLineups'||!boss()||![m.teamA,m.teamB].every(t=>m.lineups[t].ready))return;m.tossWinner=Math.random()<.5?m.teamA:m.teamB;m.status='toss';S.phase='matchToss';note='Toss complete.';},
+ matchTossChoice:(v,who)=>{const m=S.match;if(S.phase!=='matchToss'||m.tossChoice||!['bat','field'].includes(v)||!controlsMatchTeam(m.tossWinner,who))return;m.tossChoice=v;const batting=v==='bat'?m.tossWinner:(m.tossWinner===m.teamA?m.teamB:m.teamA);newInnings(batting,1,null);note='First innings started.';},
+ matchBowler:(v,who)=>{const m=S.match,sc=m?.score,i=+v;if(S.phase!=='matchLive'||m.status!=='live'||m.bowler!=null||!controlsMatchTeam(m.bowling,who)||!m.lineups[m.bowling].xi.includes(i))return;const st=sc.bowlingStats[i];if(!st||st.balls/6>=matchBowlerLimit(m.overs)||i===m.lastBowler)return;m.bowler=i;},
+ matchShot:(v,who)=>{const m=S.match;if(S.phase!=='matchLive'||m.status!=='live'||m.bowler==null||m.pending.batting||!['defend','balanced','attack'].includes(v)||!controlsMatchTeam(m.batting,who))return;m.pending.batting=v;if(m.pending.bowling)resolveMatchBall();},
+ matchDelivery:(v,who)=>{const m=S.match;if(S.phase!=='matchLive'||m.status!=='live'||m.bowler==null||m.pending.bowling||!['stock','yorker','bouncer','spin'].includes(v)||!controlsMatchTeam(m.bowling,who))return;m.pending.bowling=v;if(m.pending.batting)resolveMatchBall();},
+ matchStartChase:()=>{const m=S.match;if(S.phase!=='matchBreak'||!boss())return;const batting=m.bowling;newInnings(batting,2,(m.firstInningsRuns||0)+1);note='Second innings started. Chase the target.';},
+ matchAbort:()=>{if(!boss()||!S.match)return;S.match.status='abandoned';S.phase='matchHub';S.match=null;S.matchPick=[];note='Match cancelled.';},
+ matchRematch:()=>{if(!boss()||!S.match||S.match.status!=='complete')return;const a=S.match.teamA,b=S.match.teamB;S.match=createMatchState(a,b);S.phase='matchLineups';appTab='home';note='Rematch created. Confirm both playing XIs.';},
+ backToAuction:()=>{if(!boss())return;S.phase='done';appTab='home';},
+ pause:()=>S.paused=!S.paused,reset:()=>{if(confirm('Start again in the lobby?')){S={...fresh(),members:S.members,code:S.code,humans:[]};view=null}}};
+const GUEST=['team','keep','confirm','bid','rtm','chat','trade','respondTrade','matchAdd','matchRemove','matchMove','matchCaptain','matchKeeper','matchReady','matchTossChoice','matchBowler','matchShot','matchDelivery'];
+function run(a,v,who){if(act.hasOwnProperty(a)&&(GUEST.includes(a)||(who==cid&&boss())))act[a](v,who)}
+function hello(id,n){const old=Object.keys(S.members).find(k=>k!=id&&!S.members[k].on&&S.members[k].n==n);if(old){S.members[id]=S.members[old];delete S.members[old]}
+ if(!S.members[id]){if(Object.keys(S.members).length>=6)return false;S.members[id]={n,t:null}}S.members[id].on=true;S.members[id].lastSeen=Date.now();return true}
+function recv(c,d){if(d?.a=='ping'){try{c.send({pong:d.at||Date.now()})}catch{}return}if(d?.pong){const id=conns.get(c);if(id&&S.members[id])S.members[id].lastSeen=Date.now();return}if(d?.a=='join'){const id=String(d.id||'');if(!id||id.length>64||id==cid||!hello(id,String(d.n||'').slice(0,14))){try{c.send({err:'Room is full or this tab copies the host. Open a new tab.'})}catch{}return}
+ const previous=[...conns].find(([old])=>old!==c&&conns.get(old)===id);conns.set(c,id);if(previous){conns.delete(previous[0]);try{previous[0].close()}catch{}}}
+ else{const id=conns.get(c);if(!id)return;run(d.a,d.v,id)}render()}
+function clearGuestTimers(){if(retryTimer)clearTimeout(retryTimer);if(replyTimer)clearTimeout(replyTimer);if(heartbeatTimer)clearInterval(heartbeatTimer);retryTimer=replyTimer=heartbeatTimer=null;heartbeatConn=null}
+function startGuestHeartbeat(c){if(heartbeatTimer&&heartbeatConn===c)return;if(heartbeatTimer)clearInterval(heartbeatTimer);heartbeatConn=c;lastPong=Date.now();heartbeatTimer=setInterval(()=>{if(NET.role!=='guest'||link!==c)return;if(!c.open)return;const now=Date.now();if(now-lastPong>22000){clearInterval(heartbeatTimer);heartbeatTimer=null;try{c.close()}catch{}if(link===c)link=null;retryGuest();return}try{c.send({a:'ping',at:now})}catch{if(link===c)link=null;try{c.close()}catch{}retryGuest()}},6000)}
+function retryGuest(){
+ if(NET.role!=='guest'||!NET.code||retryTimer||reconnectStopped)return;
+ if(retryCount>=7){reconnectStopped=true;note='Connection stopped retrying automatically. Tap Reconnect when the host is ready.';render();return}
+ const delay=Math.min(1000*Math.pow(2,Math.min(retryCount,3)),8000);retryCount++;
+ note='Connection lost. Reconnecting…';render();
+ retryTimer=setTimeout(()=>{retryTimer=null;if(!peer||peer.destroyed){createGuestPeer()}else connectGuest()},delay)
+}
+function connectGuest(){if(NET.role!=='guest'||!peer||peer.destroyed||link?.open)return;
+ let c;try{c=peer.connect('paddleup-'+NET.code,{reliable:true});link=c}catch{retryGuest();return}
+ let synced=false,opened=false;
+ // PeerJS may not emit close for a data connection that never opens. Bound this stage too.
+ replyTimer=setTimeout(()=>{if(link===c&&!opened){link=null;try{c.close()}catch{}retryGuest()}},10000);
+ c.on('open',()=>{opened=true;if(replyTimer)clearTimeout(replyTimer);replyTimer=null;try{c.send({a:'join',id:cid,n:guestName})}catch{if(link===c)link=null;try{c.close()}catch{}retryGuest();return}
+  replyTimer=setTimeout(()=>{if(link===c&&!synced){link=null;try{c.close()}catch{}retryGuest()}},10000)});
+ c.on('data',d=>{
+  if(link!==c)return;
+  if(d?.a==='ping'){try{c.send({pong:d.at||Date.now()})}catch{}return}
+  if(d?.err){clearGuestTimers();quit(d.err);return}
+  if(d?.pong){lastPong=Date.now();return}
+  if(d?.S){const previous=S,wasSynced=guestSynced;
+   if(wasSynced&&previous?.phase==='auction'&&d.S.phase==='auction'&&previous.lot===d.S.lot&&previous.lead!=null){if(previous.clock>4&&d.S.clock<=4)speakCue('Going once');if(previous.clock>2&&d.S.clock<=2)speakCue('Going twice')}
+   if(wasSynced&&previous?.log?.length<d.S.log?.length){const sold=d.S.log[0];if(sold?.w!=null)speakCue('Sold to '+T[sold.w][0]+' team')}
+   synced=true;guestSynced=true;if(replyTimer)clearTimeout(replyTimer);replyTimer=null;retryCount=0;reconnectStopped=false;S=d.S;note='';startGuestHeartbeat(c);render()
+  }
+ });
+ c.on('close',()=>{if(link!==c)return;if(replyTimer)clearTimeout(replyTimer);replyTimer=null;if(heartbeatTimer)clearInterval(heartbeatTimer);heartbeatTimer=null;heartbeatConn=null;link=null;retryGuest()});
+ c.on('error',()=>{if(link!==c)return;if(replyTimer)clearTimeout(replyTimer);replyTimer=null;if(heartbeatTimer)clearInterval(heartbeatTimer);heartbeatTimer=null;heartbeatConn=null;link=null;retryGuest()})
+}
+function createGuestPeer(){
+ if(peer&&!peer.destroyed)try{peer.destroy()}catch{}
+ const p=new Peer();peer=p;watchPeer(p);
+ p.on('open',()=>{if(peer===p&&NET.role==='guest')connectGuest()});
+ p.on('error',e=>{if(NET.role==='guest'&&peer===p){note='Network issue ('+e.type+'). Reconnecting…';if(p.destroyed)peer=null;retryGuest()}})
+}
+function watchPeer(p){p.on('disconnected',()=>{try{if(!p.destroyed&&p.disconnected)p.reconnect()}catch{}})}
+function quit(msg){clearGuestTimers();guestSynced=false;reconnectStopped=false;retryCount=0;peer?.destroy();peer=link=null;conns.clear();NET={role:null};note=msg||'';if(!S.code)S=load();render()}
+function manualReconnect(){if(NET.role!=='guest'||!NET.code)return;clearGuestTimers();reconnectStopped=false;retryCount=0;note='Reconnecting…';render();if(!peer||peer.destroyed)createGuestPeer();else connectGuest()}
+function host(code,name){clearGuestTimers();note='Opening room…';render();peer=new Peer('paddleup-'+code);watchPeer(peer);
+ peer.on('open',()=>{NET={role:'host',code};note='';S.code=code;Object.values(S.members).forEach(m=>m.on=false);const previous=S.members[cid]||{n:name||'Host',t:null};S.members[cid]={...previous,n:name||previous.n||'Host',t:previous.t??null,on:true};if(S.phase=='auction')S.paused=true;render()});
+ peer.on('connection',c=>{c.on('data',d=>recv(c,d));c.on('close',()=>{const id=conns.get(c);conns.delete(c);if(id&&!([...conns.values()].includes(id))){const m=S.members[id];if(m)m.on=false}render()})});
+ peer.on('error',e=>{note='Connection problem: '+e.type+'. Try again in a few seconds.';if(NET.role)render();else quit(note)})}
+function join(code,name){clearGuestTimers();guestName=name;guestSynced=false;retryCount=0;reconnectStopped=false;NET={role:'guest',code};note='Joining…';render();createGuestPeer()}
+const val=id=>document.getElementById(id)?.value.trim()||'';
+const load=()=>{try{const x=JSON.parse(localStorage.getItem(KEY));if(x?.members){if(!Array.isArray(x.tradeOffers))x.tradeOffers=[];if(!Array.isArray(x.humans))x.humans=[];if(!Array.isArray(x.keep))x.keep=T.map(()=>[]);if(!Array.isArray(x.matchHistory))x.matchHistory=[];if(!Array.isArray(x.matchPick))x.matchPick=[];if(!Number.isFinite(x.matchOvers))x.matchOvers=20;return x}}catch{}return fresh()};
+const local={tab:v=>{appTab=['home','teams','matches','season','settings'].includes(v)?v:'home';render()},openMatchCentre:()=>{if(S.phase==='done'&&humanTeams().filter(t=>matchOwnerAvailable(t)&&(S.teams?.[t]?.squad?.length||0)>=11&&S.teams[t].squad.filter(x=>!P[x.i].o).length>=7).length>=2){S.phase='matchHub';appTab='home';note='Choose two human-owned teams to create a match.';render()}},install:()=>{if(isInstalledApp())return;if(deferredInstallPrompt){const prompt=deferredInstallPrompt;deferredInstallPrompt=null;prompt.prompt().then(()=>prompt.userChoice).then(()=>render()).catch(()=>{installInfoOpen=true;render()})}else installInfoOpen=!installInfoOpen},shareApp:()=>{const url=location.origin+location.pathname;if(navigator.share){navigator.share({title:'Paddle Up',text:'Join me on Paddle Up for cricket auctions and matches!',url}).catch(()=>{})}else if(navigator.clipboard?.writeText){navigator.clipboard.writeText(url).then(()=>{note='App link copied.';render()}).catch(()=>{note='Copy the browser URL to share Paddle Up.';render()})}else{note='Copy the browser URL to share Paddle Up.';render()}},exportBackup:()=>{const data={app:'Paddle Up',exportedAt:new Date().toISOString(),room:S};const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paddle-up-room-backup.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)},create:()=>{appTab='home';const n=val('name')||'Host';S=fresh();host(Math.random().toString(36).slice(2,8).toUpperCase().padEnd(6,'X'),n)},
+join:()=>{appTab='home';const c=val('code').toUpperCase();if(c)join(c,val('name')||'Guest'+cid.slice(0,3))},
+resume:()=>host(S.code),reconnect:()=>manualReconnect(),solo:()=>{appTab='home';if(S.code)S=fresh();NET={role:'solo'}},home:()=>quit(),view:v=>view=view==v?null:+v,sound:()=>sound=!sound,
+copy:()=>{navigator.clipboard?.writeText(location.origin+location.pathname+'#'+NET.code);note='Invite link copied'},
+say:()=>{const m=val('msg');document.getElementById('msg').value='';doAct('chat',m)},
+csv:()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['Team,Player,Price Cr,How\n'+S.teams.flatMap((q,t)=>q.squad.map(x=>[T[t][0],P[x.i].n,x.v,x.how])).join('\n')]));a.download='squads.csv';a.click()}};
+function doAct(a,v){if(local.hasOwnProperty(a)){local[a](v);if(!['create','join','resume','home'].includes(a))render()}else if(NET.role=='guest')link.open&&link.send({a,v});else{run(a,v,cid);render()}}
+const press=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;if(b.dataset.a==='trade'){const ids=['trade-from','trade-to','trade-give','trade-get','trade-cash'],v=ids.map(id=>document.getElementById(id)?.value??'');doAct('trade',v.join('|'));tradeForm.cash='0';return}doAct(b.dataset.a,b.dataset.v)};
+$.onpointerdown=e=>{if(e.target.closest('[data-a="bid"]'))press(e)};
+$.onclick=e=>{if(e.detail&&e.target.closest('[data-a="bid"]'))return;press(e)};
+$.onchange=e=>{const id=e.target.id;if(id==='match-overs'){if(boss()&&[5,10,20].includes(+e.target.value)){S.matchOvers=+e.target.value;render()}}else if(id==='trade-from'){tradeForm.from=+e.target.value;render()}else if(id==='trade-to'){tradeForm.to=+e.target.value;render()}else if(id==='trade-give')tradeForm.give=+e.target.value;else if(id==='trade-get')tradeForm.get=+e.target.value;};
+$.oninput=e=>{if(e.target.id==='trade-cash')tradeForm.cash=e.target.value};
+document.onkeydown=e=>{if(e.target.id=='msg'){if(e.key=='Enter')doAct('say');return}if(e.key=='b'&&S.phase=='auction'&&NET.role&&mine().length==1)doAct('bid',mine()[0]+':'+next())};
+setInterval(()=>{if(!NET.role||!boss()||S.phase!='auction'||S.paused||S.rtm!=null)return;const before=S.clock;S.clock--;const botChance=S.diff<=.7?.2:S.diff>=1.2?.55:.4;if(Math.random()<botChance)botBid();if(S.lead!=null&&before>4&&S.clock<=4)speakCue('Going once');if(S.lead!=null&&before>2&&S.clock<=2)speakCue('Going twice');if(S.clock<=0)hammer();render()},900);
+setInterval(()=>{if(NET.role!=='host')return;const now=Date.now();let changed=false;conns.forEach((id,c)=>{const m=S.members[id];if(m?.lastSeen&&now-m.lastSeen>30000){m.on=false;conns.delete(c);try{c.close()}catch{}changed=true;return}if(c.open)try{c.send({a:'ping',at:now})}catch{}});if(changed)render()},6000);
+S=load();render();
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstallPrompt=e;render()});
+window.addEventListener('appinstalled',()=>{pwaInstalledEvent=true;deferredInstallPrompt=null;installInfoOpen=false;note='Paddle Up installed successfully.';render()});
+initPWA();
+try{const standaloneQuery=window.matchMedia('(display-mode: standalone)');standaloneQuery.addEventListener?.('change',()=>render())}catch{}
+
+</script></body></html>

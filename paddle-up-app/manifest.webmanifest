@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Paddle Up - Cricket Auction & Match",
+  "short_name": "Paddle Up",
+  "description": "Build cricket squads, run auctions, trade players and play friendly matches with friends.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "prefer_related_applications": false,
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#0f3d33",
+  "theme_color": "#0f3d33",
+  "categories": ["sports", "games", "entertainment"],
+  "icons": [
+    { "src": "./icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
